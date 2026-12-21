@@ -1,20 +1,26 @@
 import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Bookmark } from "lucide-react";
 import type { Game } from "../data/games";
 import { useNav } from "../lib/nav";
+import { useSavedGames } from "../lib/savedGames";
+import { useSitePreferences } from "../lib/sitePreferences";
+import ArchiveImage from "./ArchiveImage";
 import { RatingMark, StatusMark } from "./ui";
 
-export default function GameCard({ game, offset = false }: { game: Game; offset?: boolean }) {
+export default function GameCard({ game, offset = false, layout = "grid" }: { game: Game; offset?: boolean; layout?: "grid" | "list" }) {
   const { navigate } = useNav();
+  const { saved, toggleSaved } = useSavedGames();
+  const { reduceMotion } = useSitePreferences();
+  const isSaved = saved.includes(game.slug);
 
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, y: 26 }}
+      initial={{ opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 26 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.97 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className={`group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber ${offset ? "md:translate-y-10" : ""}`}
+      exit={{ opacity: reduceMotion ? 1 : 0, scale: reduceMotion ? 1 : 0.97 }}
+      transition={{ duration: reduceMotion ? 0.01 : 0.55, ease: [0.22, 1, 0.36, 1] }}
+      className={`group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber ${layout === "list" ? "grid grid-cols-[92px_minmax(0,1fr)] gap-4 border border-line bg-charcoal sm:grid-cols-[128px_minmax(0,1fr)]" : offset ? "md:translate-y-10" : ""}`}
       onClick={() => navigate("story", game.slug)}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -26,12 +32,10 @@ export default function GameCard({ game, offset = false }: { game: Game; offset?
       role="link"
       aria-label={`${game.title} — read its story`}
     >
-      <div className="relative aspect-[3/4] overflow-hidden bg-charcoal">
-        <img
+      <div className={`relative overflow-hidden bg-charcoal ${layout === "list" ? "min-h-[152px]" : "aspect-[3/4]"}`} >
+        <ArchiveImage
           src={game.cover}
           alt={`${game.title} key art`}
-          loading="lazy"
-          decoding="async"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.06]"
         />
         <div
@@ -43,9 +47,14 @@ export default function GameCard({ game, offset = false }: { game: Game; offset?
           <span className="font-mono text-[10px] tracking-[0.3em] text-ivory/70">
             Nº {game.index}
           </span>
-          <span className="flex h-8 w-8 items-center justify-center border border-ivory/25 bg-obsidian/40 text-ivory opacity-0 backdrop-blur-sm transition-all duration-500 group-hover:opacity-100">
-            <ArrowUpRight size={14} />
-          </span>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={(event) => { event.stopPropagation(); toggleSaved(game.slug); }} onKeyDown={(event) => event.stopPropagation()} aria-pressed={isSaved} aria-label={isSaved ? `Remove ${game.title} from saved games` : `Save ${game.title} for later`} title={isSaved ? "Remove from saved" : "Save for later"} className={`flex h-8 w-8 items-center justify-center border backdrop-blur-sm transition-colors ${isSaved ? "border-amber bg-amber text-obsidian" : "border-ivory/25 bg-obsidian/50 text-ivory hover:border-amber hover:text-amber"}`}>
+              <Bookmark size={14} fill={isSaved ? "currentColor" : "none"} />
+            </button>
+            <span className="flex h-8 w-8 items-center justify-center border border-ivory/25 bg-obsidian/40 text-ivory opacity-0 backdrop-blur-sm transition-all duration-500 group-hover:opacity-100">
+              <ArrowUpRight size={14} />
+            </span>
+          </div>
         </div>
         {/* rating */}
         <div className="absolute right-4 top-14 text-right">
@@ -64,8 +73,8 @@ export default function GameCard({ game, offset = false }: { game: Game; offset?
         />
       </div>
 
-      <div className="pt-4">
-        <h3 className="font-display text-[21px] font-medium leading-tight text-ivory transition-colors duration-300 group-hover:text-amber">
+      <div className={layout === "list" ? "flex min-w-0 flex-col justify-center py-3 pr-4" : "pt-4"}>
+        <h3 className="font-display text-[18px] font-medium leading-tight text-ivory transition-colors duration-300 group-hover:text-amber sm:text-[21px]">
           {game.title}
         </h3>
         <p className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.22em] text-faint">

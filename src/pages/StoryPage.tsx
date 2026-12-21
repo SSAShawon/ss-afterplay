@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowLeft,
@@ -12,6 +12,9 @@ import {
 } from "lucide-react";
 import { getGame, storyGames, type Atmosphere, type Game } from "../data/games";
 import { useNav } from "../lib/nav";
+import { useSitePreferences } from "../lib/sitePreferences";
+import { readReadingProgress, saveReadingProgress } from "../lib/readingProgress";
+import ArchiveImage from "../components/ArchiveImage";
 import { Kicker, RatingMark, Reveal, StatusMark } from "../components/ui";
 
 /* ---------- Genre atmospheres: same archive, different weather ---------- */
@@ -156,8 +159,8 @@ function ChapterImage({ src, caption, atmo }: { src: string; caption?: string; a
   return (
     <Reveal className="mt-12 lg:-ml-[8%] lg:w-[116%]">
       <figure>
-        <div className={`overflow-hidden ${atmo.img.includes("clip-path") ? "" : ""}`}>
-          <img src={src} alt={caption ?? ""} loading="lazy" className={`w-full object-cover ${atmo.img}`} />
+        <div className={`relative overflow-hidden ${atmo.img.includes("clip-path") ? "" : ""}`}>
+          <ArchiveImage src={src} alt={caption ?? ""} className={`w-full object-cover ${atmo.img}`} />
         </div>
         {caption && (
           <figcaption className="mt-3 flex items-center gap-3 font-mono text-[9px] uppercase tracking-[0.24em] text-faint">
@@ -233,7 +236,9 @@ function SpoilerGate({ game, onReveal }: { game: Game; onReveal: () => void }) {
 /* ---------------- Hero ---------------- */
 function StoryHero({ game, atmo }: { game: Game; atmo: AtmoSpec }) {
   const { navigate } = useNav();
-  const reduce = useReducedMotion();
+  const systemReduceMotion = useReducedMotion();
+  const { reduceMotion: userReduceMotion } = useSitePreferences();
+  const reduce = systemReduceMotion || userReduceMotion;
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "18%"]);
@@ -241,7 +246,7 @@ function StoryHero({ game, atmo }: { game: Game; atmo: AtmoSpec }) {
   return (
     <section ref={ref} className="relative flex min-h-[94svh] flex-col overflow-hidden">
       <motion.div style={{ y }} className="absolute inset-0" aria-hidden>
-        <img src={game.wide} alt="" fetchPriority="high" decoding="async" className="h-[115%] w-full object-cover" />
+        <ArchiveImage src={game.wide} alt={`${game.title} landscape artwork`} fetchPriority="high" loading="eager" className="h-[115%] w-full object-cover" />
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/35 to-obsidian/50" aria-hidden />
       <div className="absolute inset-0 bg-gradient-to-r from-obsidian/60 via-transparent to-transparent" aria-hidden />
@@ -314,7 +319,7 @@ function UnstartedStory({ game }: { game: Game }) {
   return (
     <div className={atmo.page}>
       <section className="relative overflow-hidden">
-        <img src={game.wide} alt="" className="absolute inset-0 h-full w-full object-cover" aria-hidden />
+        <ArchiveImage src={game.wide} alt={`${game.title} landscape artwork`} loading="eager" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-obsidian/72" aria-hidden />
         <div className="absolute inset-0 bg-gradient-to-b from-obsidian/60 via-transparent to-obsidian" aria-hidden />
         <div className="relative mx-auto w-full max-w-[1500px] px-5 pb-20 pt-36 md:px-10 md:pt-44">
@@ -392,6 +397,45 @@ export default function StoryPage({ slug }: { slug?: string }) {
   const [revealed, setRevealed] = useState(false);
   const { scrollYProgress } = useScroll();
   const game = getGame(slug);
+  const [savedProgress] = useState(() => slug ? readReadingProgress(slug) : 0);
+  const [resumeDismissed, setResumeDismissed] = useState(false);
+  const [activeChapter, setActiveChapter] = useState("01");
+  const systemReduceMotion = useReducedMotion();
+  const { reduceMotion: userReduceMotion } = useSitePreferences();
+  const reduce = systemReduceMotion || userReduceMotion;
+
+  useEffect(() => {
+    if (!slug || !game || game.atmosphere === "unstarted") return;
+    let frame = 0;
+    const updateProgress = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const range = document.documentElement.scrollHeight - window.innerHeight;
+        if (range > 0) saveReadingProgress(slug, window.scrollY / range);
+      });
+    };
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    return () => {
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [slug, game]);
+
+  useEffect(() => {
+    if (!game || game.atmosphere === "unstarted") return;
+    const chapters = ["01", "02", "03", ...(game.characters.length ? ["04"] : []), ...(revealed && game.moments.length ? ["05"] : []), ...(revealed ? ["06"] : []), "07"];
+    const nodes = chapters.map((chapter) => document.getElementById(`chapter-${chapter}`)).filter((node): node is HTMLElement => node instanceof HTMLElement);
+    if (!("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top));
+      if (visible[0]) setActiveChapter(visible[0].target.id.replace("chapter-", ""));
+    }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [game, revealed]);
 
   if (!game) {
     return (
@@ -429,6 +473,16 @@ export default function StoryPage({ slug }: { slug?: string }) {
         style={{ scaleX: scrollYProgress }}
         aria-hidden
       />
+      {savedProgress > 0.06 && !resumeDismissed && (
+        <button type="button" onClick={() => {
+          setResumeDismissed(true);
+          const range = document.documentElement.scrollHeight - window.innerHeight;
+          window.scrollTo({ top: Math.max(0, range * savedProgress), behavior: reduce ? "instant" : "smooth" });
+        }} className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-3 border border-amber/50 bg-obsidian/95 px-4 py-3 text-left shadow-xl backdrop-blur-md transition-colors hover:border-amber sm:bottom-7 sm:right-8" aria-label={`Continue reading from ${Math.round(savedProgress * 100)} percent`}>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-amber/30 text-[10px] font-mono text-amber">{Math.round(savedProgress * 100)}%</span>
+          <span><span className="block font-mono text-[8px] uppercase tracking-[0.2em] text-faint">Pick up where you left off</span><span className="mt-1 block font-display text-sm text-ivory">Continue this story</span></span>
+        </button>
+      )}
 
       <StoryHero game={game} atmo={atmo} />
 
@@ -440,7 +494,7 @@ export default function StoryPage({ slug }: { slug?: string }) {
             ...(revealed && game.moments.length ? [["05", "Moments"]] : []),
             ...(revealed ? [["06", "Ending"]] : []), ["07", "Perspective"],
           ].map(([number, label]) => (
-            <a key={number} href={`#chapter-${number}`} className="shrink-0 px-3 py-2 font-mono text-[8px] uppercase tracking-[0.17em] text-grey transition-colors hover:bg-amber/10 hover:text-amber focus-visible:outline focus-visible:outline-1 focus-visible:outline-amber sm:text-[9px]">
+            <a key={number} href={`#chapter-${number}`} aria-current={activeChapter === number ? "location" : undefined} className={`shrink-0 px-3 py-2 font-mono text-[8px] uppercase tracking-[0.17em] transition-colors hover:bg-amber/10 hover:text-amber focus-visible:outline focus-visible:outline-1 focus-visible:outline-amber sm:text-[9px] ${activeChapter === number ? "text-amber" : "text-grey"}`}>
               <span className="mr-1.5 text-amber/70">{number}</span>{label}
             </a>
           ))}

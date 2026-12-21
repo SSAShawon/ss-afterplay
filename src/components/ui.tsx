@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 import { statusColor, type Status } from "../data/games";
 import { useNav } from "../lib/nav";
+import { useSitePreferences } from "../lib/sitePreferences";
 
 /* ---------------- Reveal on scroll ---------------- */
 export function Reveal({
@@ -15,7 +16,9 @@ export function Reveal({
   y?: number;
   className?: string;
 }) {
-  const reduce = useReducedMotion();
+  const systemReduceMotion = useReducedMotion();
+  const { reduceMotion: userReduceMotion } = useSitePreferences();
+  const reduce = systemReduceMotion || userReduceMotion;
   return (
     <motion.div
       className={className}

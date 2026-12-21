@@ -4,13 +4,17 @@ import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { games } from "../data/games";
 import { characters, journal, memories } from "../data/archive";
 import { useNav } from "../lib/nav";
+import { useSitePreferences } from "../lib/sitePreferences";
+import ArchiveImage from "../components/ArchiveImage";
 import { Kicker, RatingMark, Reveal, StatusMark } from "../components/ui";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 function Hero() {
   const { navigate } = useNav();
-  const reduce = useReducedMotion();
+  const systemReduceMotion = useReducedMotion();
+  const { reduceMotion: userReduceMotion } = useSitePreferences();
+  const reduce = systemReduceMotion || userReduceMotion;
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const imgY = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "14%"]);
@@ -29,15 +33,14 @@ function Hero() {
     <section ref={ref} className="relative flex min-h-[100svh] flex-col overflow-hidden">
       {/* Background */}
       <motion.div style={{ y: imgY }} className="absolute inset-0" aria-hidden>
-        <motion.img
-          src="/images/home-hero.jpg"
-          alt=""
-          fetchPriority="high"
+        <motion.div
           initial={{ scale: reduce ? 1 : 1.14 }}
           animate={{ scale: 1 }}
           transition={{ duration: 2.6, ease: EASE }}
-          className="h-[112%] w-full object-cover object-center"
-        />
+          className="h-[112%] w-full"
+        >
+          <ArchiveImage src="/images/home-hero.jpg" alt="" loading="eager" fetchPriority="high" className="h-full w-full object-cover object-center" />
+        </motion.div>
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/25 to-obsidian/45" aria-hidden />
       <div className="absolute inset-0 bg-gradient-to-r from-obsidian/70 via-transparent to-transparent" aria-hidden />
