@@ -1,10 +1,12 @@
 import { ArrowRight, ArrowUpRight, BookOpenText } from "lucide-react";
-import { storyGames } from "../data/games";
+import { useArchiveGames } from "../lib/archiveGames";
 import { useNav } from "../lib/nav";
 import { PageHeader, RatingMark, Reveal, StatusMark } from "../components/ui";
 
 export default function Stories() {
   const { navigate } = useNav();
+  const { games } = useArchiveGames();
+  const storyGames = games.filter((game) => game.status !== "Want to Play");
 
   return (
     <>

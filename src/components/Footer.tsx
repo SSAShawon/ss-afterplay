@@ -1,9 +1,10 @@
 import { ArrowUp } from "lucide-react";
 import { NAV_LINKS, useNav } from "../lib/nav";
-import { games } from "../data/games";
+import { useArchiveGames } from "../lib/archiveGames";
 
 export default function Footer() {
   const { navigate } = useNav();
+  const { games } = useArchiveGames();
 
   return (
     <footer className="relative overflow-hidden border-t border-line bg-abyss">

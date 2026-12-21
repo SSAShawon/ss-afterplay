@@ -10,7 +10,8 @@ import {
   Quote,
   Hourglass,
 } from "lucide-react";
-import { getGame, storyGames, type Atmosphere, type Game } from "../data/games";
+import { type Atmosphere, type Game } from "../data/games";
+import { useArchiveGames } from "../lib/archiveGames";
 import { useNav } from "../lib/nav";
 import { useSitePreferences } from "../lib/sitePreferences";
 import { readReadingProgress, saveReadingProgress } from "../lib/readingProgress";
@@ -394,9 +395,11 @@ function UnstartedStory({ game }: { game: Game }) {
 /* ---------------- Main story page ---------------- */
 export default function StoryPage({ slug }: { slug?: string }) {
   const { navigate } = useNav();
+  const { games } = useArchiveGames();
+  const storyGames = games.filter((entry) => entry.status !== "Want to Play");
   const [revealed, setRevealed] = useState(false);
   const { scrollYProgress } = useScroll();
-  const game = getGame(slug);
+  const game = games.find((entry) => entry.slug === slug);
   const [savedProgress] = useState(() => slug ? readReadingProgress(slug) : 0);
   const [resumeDismissed, setResumeDismissed] = useState(false);
   const [activeChapter, setActiveChapter] = useState("01");
