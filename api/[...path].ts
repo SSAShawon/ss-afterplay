@@ -18,10 +18,10 @@ function safeDocument(document: Record<string, unknown>) {
   return rest;
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: VercelRequest, res: VercelResponse, explicitPath?: string) {
   const url = new URL(req.url || "/api", `https://${req.headers.host || "localhost"}`);
   const parts = url.pathname.split("/").filter(Boolean).slice(1); // Remove `api`.
-  const path = parts.join("/");
+  const path = explicitPath ?? parts.join("/");
   const method = req.method || "GET";
 
   if (method === "OPTIONS") {
