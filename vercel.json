@@ -1,0 +1,11 @@
+{
+  "rewrites": [
+    { "source": "/collection", "destination": "/index.html" },
+    { "source": "/stories", "destination": "/index.html" },
+    { "source": "/characters", "destination": "/index.html" },
+    { "source": "/memories", "destination": "/index.html" },
+    { "source": "/journal", "destination": "/index.html" },
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/story/:slug", "destination": "/index.html" }
+  ]
+}
