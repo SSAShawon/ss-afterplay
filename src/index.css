@@ -17,13 +17,17 @@
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 body {
   @apply bg-obsidian text-ivory font-sans antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 ::selection { background: #d99a54; color: #09090b; }
+:focus-visible { outline: 2px solid #d99a54; outline-offset: 3px; }
+.skip-link { position: fixed; top: 1rem; left: 1rem; z-index: 110; transform: translateY(-180%); background: #d99a54; color: #09090b; padding: .75rem 1rem; font: 600 11px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; transition: transform .2s ease; }
+.skip-link:focus { transform: translateY(0); }
+img { color: transparent; }
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-track { background: #09090b; }
 ::-webkit-scrollbar-thumb { background: #2a2a31; border: 2px solid #09090b; border-radius: 8px; }

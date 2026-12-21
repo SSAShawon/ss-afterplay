@@ -94,13 +94,14 @@ export default function Memories() {
                 tabIndex={0}
                 role="link"
                 aria-label={`${m.title} — from ${m.gameTitle}`}
-                onKeyDown={(e) => e.key === "Enter" && navigate("story", m.gameSlug)}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), navigate("story", m.gameSlug))}
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <img
                     src={m.image}
                     alt=""
                     loading="lazy"
+                    decoding="async"
                     className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-[1400ms] group-hover:scale-[1.06]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-transparent to-transparent" aria-hidden />

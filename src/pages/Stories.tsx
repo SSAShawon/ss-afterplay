@@ -36,7 +36,7 @@ export default function Stories() {
                 tabIndex={0}
                 role="link"
                 aria-label={`Read the story of ${g.title}`}
-                onKeyDown={(e) => e.key === "Enter" && navigate("story", g.slug)}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), navigate("story", g.slug))}
               >
                 <span className="col-span-2 pl-1 font-mono text-[10px] tracking-[0.3em] text-faint transition-colors group-hover:text-amber sm:col-span-1 md:pl-3">
                   {g.index}
@@ -47,6 +47,7 @@ export default function Stories() {
                     src={g.cover}
                     alt=""
                     loading="lazy"
+                    decoding="async"
                     className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-[1300ms] group-hover:scale-[1.08]"
                   />
                 </div>
