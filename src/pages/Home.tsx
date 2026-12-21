@@ -30,7 +30,7 @@ function Hero() {
       {/* Background */}
       <motion.div style={{ y: imgY }} className="absolute inset-0" aria-hidden>
         <motion.img
-          src="/images/hero.jpg"
+          src="/images/home-hero.jpg"
           alt=""
           fetchPriority="high"
           initial={{ scale: reduce ? 1 : 1.14 }}
