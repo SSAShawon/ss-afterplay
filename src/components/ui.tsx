@@ -61,11 +61,8 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
       className="group flex items-center gap-3 text-left"
       aria-label="SS AFTERPLAY — home"
     >
-      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center border border-ivory/30 transition-colors duration-500 group-hover:border-amber">
-        <span className="font-display text-[17px] font-semibold tracking-tight text-ivory">
-          SS
-        </span>
-        <span className="absolute -bottom-[3px] -right-[3px] h-[6px] w-[6px] bg-amber" aria-hidden />
+      <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-ivory/25 transition-colors duration-500 group-hover:border-amber">
+        <img src="/images/brand/ss-monogram.jpg" alt="" className="h-full w-full object-cover" />
       </span>
       {!compact && (
         <span className="leading-none">

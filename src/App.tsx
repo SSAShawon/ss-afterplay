@@ -25,70 +25,49 @@ function Intro({ done }: { done: () => void }) {
     };
   }, [done, reduce]);
 
-  const word = "SS AFTERPLAY".split("");
-
   return (
     <motion.div
-      className="fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center bg-abyss"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#080809] px-6"
       exit={{ y: "-100%" }}
       transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
-      onClick={done}
-      role="button"
-      aria-label="Enter SS AFTERPLAY"
     >
+      <div className="pointer-events-none absolute inset-5 border border-ivory/[0.09] md:inset-8" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(217,154,84,0.10),transparent_42%)]" aria-hidden />
       <motion.div
-        initial={{ opacity: 0, scale: 0.92 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        className="relative flex h-16 w-16 items-center justify-center border border-ivory/30"
+        initial={{ opacity: 0, y: 18, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+        className="relative flex w-full max-w-[520px] flex-col items-center"
       >
-        <span className="font-display text-[26px] font-semibold text-ivory">SS</span>
-        <motion.span
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ delay: 0.5, duration: 0.4 }}
-          className="absolute -bottom-[4px] -right-[4px] h-[8px] w-[8px] bg-amber"
-          aria-hidden
+        <p className="mb-5 font-mono text-[9px] uppercase tracking-[0.42em] text-amber/80 sm:text-[10px]">
+          An archive of worlds lived
+        </p>
+        <img
+          src="/images/brand/ss-afterplay-lockup.jpg"
+          alt="SS Afterplay — The game may end. The experience never does."
+          className="w-full max-w-[460px] mix-blend-screen"
         />
+        <p className="mt-3 text-center font-display text-base italic tracking-wide text-ivory/70 sm:text-lg">
+          The game may end. The experience never does.
+        </p>
+        <motion.button
+          onClick={done}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.65, duration: 0.7 }}
+          className="group mt-10 inline-flex items-center gap-4 border border-amber/60 px-8 py-4 font-mono text-[10px] uppercase tracking-[0.28em] text-ivory transition-all duration-300 hover:bg-amber hover:text-obsidian focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber"
+        >
+          Enter the archive
+          <span className="text-amber transition-transform group-hover:translate-x-1 group-hover:text-obsidian" aria-hidden>→</span>
+        </motion.button>
       </motion.div>
-
-      <h1 className="mt-8 flex overflow-hidden font-display text-3xl font-medium tracking-[0.14em] text-ivory sm:text-4xl" aria-label="SS AFTERPLAY">
-        {word.map((ch, i) => (
-          <motion.span
-            key={i}
-            initial={{ y: "110%", opacity: 0 }}
-            animate={{ y: "0%", opacity: 1 }}
-            transition={{ delay: 0.35 + i * 0.045, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            aria-hidden
-          >
-            {ch === " " ? "\u00A0" : ch}
-          </motion.span>
-        ))}
-      </h1>
-
       <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.1, duration: 0.8 }}
-        className="mt-4 font-mono text-[9px] uppercase tracking-[0.42em] text-grey"
+        transition={{ delay: 1.2, duration: 0.8 }}
+        className="absolute bottom-10 font-mono text-[8px] uppercase tracking-[0.3em] text-faint"
       >
-        A Personal Gaming Archive
-      </motion.p>
-
-      <motion.span
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: 1 }}
-        transition={{ delay: 0.4, duration: 1.4, ease: [0.65, 0, 0.35, 1] }}
-        className="mt-10 h-px w-44 origin-left bg-amber/70"
-        aria-hidden
-      />
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5, duration: 0.8 }}
-        className="absolute bottom-10 font-mono text-[8.5px] uppercase tracking-[0.3em] text-faint"
-      >
-        Click anywhere to enter
+        Press anywhere to continue · SS Afterplay · Vol. 01
       </motion.p>
     </motion.div>
   );
