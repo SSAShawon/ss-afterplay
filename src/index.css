@@ -17,21 +17,7 @@
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
 }
 
-html[data-theme="light"] {
-  --color-obsidian: #f2f0eb;
-  --color-abyss: #e8e5de;
-  --color-coal: #e9e6df;
-  --color-charcoal: #e4e1d9;
-  --color-panel: #dcd9d1;
-  --color-line: #cbc6bb;
-  --color-ivory: #211f1b;
-  --color-amber: #9c5d21;
-  --color-amber-deep: #824816;
-  --color-grey: #625e56;
-  --color-faint: #777168;
-  color-scheme: light;
-}
-html[data-theme="dark"] { color-scheme: dark; }
+html { color-scheme: dark; }
 
 html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 body {

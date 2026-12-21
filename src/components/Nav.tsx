@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, Moon, Sun, Waves, X } from "lucide-react";
+import { Menu, Waves, X } from "lucide-react";
 import { useSitePreferences } from "../lib/sitePreferences";
 import { NAV_LINKS, useNav, type PageName } from "../lib/nav";
 import { BrandMark } from "./ui";
 
 export default function Nav() {
   const { route, navigate } = useNav();
-  const { theme, reduceMotion, toggleTheme, toggleMotion } = useSitePreferences();
+  const { reduceMotion, toggleMotion } = useSitePreferences();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -78,13 +78,7 @@ export default function Nav() {
           </nav>
 
           <div className="flex items-center gap-3 sm:gap-4">
-            <span className="hidden font-mono text-[9.5px] uppercase tracking-[0.3em] text-faint xl:block">
-              Vol. 01 — MMXXVI
-            </span>
             <div className="hidden items-center gap-1 sm:flex" aria-label="Display preferences">
-              <button type="button" onClick={toggleTheme} title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} className="flex h-9 w-9 items-center justify-center border border-line text-grey transition-colors hover:border-amber hover:text-amber">
-                {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
-              </button>
               <button type="button" onClick={toggleMotion} title={reduceMotion ? "Enable motion" : "Reduce motion"} aria-label={reduceMotion ? "Enable motion" : "Reduce motion"} aria-pressed={reduceMotion} className={`flex h-9 w-9 items-center justify-center border transition-colors hover:border-amber hover:text-amber ${reduceMotion ? "border-amber text-amber" : "border-line text-grey"}`}>
                 <Waves size={15} />
               </button>
@@ -148,10 +142,7 @@ export default function Nav() {
               ))}
             </nav>
 
-            <div className="flex gap-3 px-6 pb-5 md:px-12" aria-label="Display preferences">
-              <button type="button" onClick={toggleTheme} className="inline-flex items-center gap-2 border border-line px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.18em] text-grey hover:border-amber hover:text-amber">
-                {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}{theme === "dark" ? "Light theme" : "Dark theme"}
-              </button>
+            <div className="px-6 pb-5 md:px-12" aria-label="Display preferences">
               <button type="button" onClick={toggleMotion} aria-pressed={reduceMotion} className="inline-flex items-center gap-2 border border-line px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.18em] text-grey hover:border-amber hover:text-amber">
                 <Waves size={14} />{reduceMotion ? "Motion reduced" : "Reduce motion"}
               </button>
