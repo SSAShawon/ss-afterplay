@@ -42,9 +42,8 @@ export function readRouteFromLocation(): Route {
 
 export function routeUrl(page: PageName, slug?: string) {
   if (page === "home") return "/";
-  const params = new URLSearchParams({ page });
-  if (slug) params.set("slug", slug);
-  return `/?${params.toString()}`;
+  if (page === "story") return slug ? `/story/${encodeURIComponent(slug)}` : "/stories";
+  return `/${page}`;
 }
 
 export const NAV_LINKS: { page: PageName; label: string; index: string }[] = [
