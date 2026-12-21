@@ -27,6 +27,26 @@ export const NavigationContext = createContext<NavState>({
 
 export const useNav = () => useContext(NavigationContext);
 
+const PAGES: PageName[] = ["home", "collection", "stories", "story", "characters", "memories", "journal", "about"];
+export function readRouteFromLocation(): Route {
+  const params = new URLSearchParams(window.location.search);
+  const paramPage = params.get("page");
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+  if (paramPage && PAGES.includes(paramPage as PageName)) {
+    return { page: paramPage as PageName, slug: params.get("slug") ?? undefined };
+  }
+  if (pathParts[0] === "story" && pathParts[1]) return { page: "story", slug: decodeURIComponent(pathParts[1]) };
+  if (pathParts[0] && PAGES.includes(pathParts[0] as PageName)) return { page: pathParts[0] as PageName };
+  return { page: "home" };
+}
+
+export function routeUrl(page: PageName, slug?: string) {
+  if (page === "home") return "/";
+  const params = new URLSearchParams({ page });
+  if (slug) params.set("slug", slug);
+  return `/?${params.toString()}`;
+}
+
 export const NAV_LINKS: { page: PageName; label: string; index: string }[] = [
   { page: "home", label: "Home", index: "01" },
   { page: "collection", label: "The Collection", index: "02" },

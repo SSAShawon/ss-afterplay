@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { NavigationContext, type PageName, type Route } from "./lib/nav";
+import { NavigationContext, readRouteFromLocation, routeUrl, type PageName, type Route } from "./lib/nav";
 import Nav from "./components/Nav";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
@@ -12,10 +12,13 @@ import Memories from "./pages/Memories";
 import Journal from "./pages/Journal";
 import About from "./pages/About";
 import { getGame } from "./data/games";
+import { useSitePreferences } from "./lib/sitePreferences";
 
 /* ---------------- Cinematic opening portal ---------------- */
 function Intro({ done }: { done: () => void }) {
-  const reduce = useReducedMotion();
+  const systemReduceMotion = useReducedMotion();
+  const { reduceMotion: userReduceMotion } = useSitePreferences();
+  const reduce = systemReduceMotion || userReduceMotion;
   const [entering, setEntering] = useState(false);
 
   const enterExperience = useCallback(() => {
@@ -93,12 +96,25 @@ function Intro({ done }: { done: () => void }) {
 
 /* ---------------- App shell ---------------- */
 export default function App() {
-  const [route, setRoute] = useState<Route>({ page: "home" });
+  const [route, setRoute] = useState<Route>(readRouteFromLocation);
   const [intro, setIntro] = useState(true);
-  const reduce = useReducedMotion();
+  const systemReduceMotion = useReducedMotion();
+  const { reduceMotion: userReduceMotion } = useSitePreferences();
+  const reduce = systemReduceMotion || userReduceMotion;
 
   const navigate = useCallback((page: PageName, slug?: string) => {
-    setRoute({ page, slug });
+    const next = { page, slug };
+    const nextUrl = routeUrl(page, slug);
+    if (window.location.pathname + window.location.search !== nextUrl) {
+      window.history.pushState({}, "", nextUrl);
+    }
+    setRoute(next);
+  }, []);
+
+  useEffect(() => {
+    const syncRoute = () => setRoute(readRouteFromLocation());
+    window.addEventListener("popstate", syncRoute);
+    return () => window.removeEventListener("popstate", syncRoute);
   }, []);
 
   useEffect(() => {

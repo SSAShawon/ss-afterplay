@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { LibraryBig, Search, X } from "lucide-react";
+import { Bookmark, Grid2X2, LibraryBig, List, Search, X } from "lucide-react";
+import { useSavedGames } from "../lib/savedGames";
 import { games, STATUS_ORDER, statusColor, type Status } from "../data/games";
 import GameCard from "../components/GameCard";
 import { PageHeader } from "../components/ui";
@@ -17,6 +18,16 @@ export default function Collection() {
   const [genreFilter, setGenreFilter] = useState("All genres");
   const [platformFilter, setPlatformFilter] = useState("All platforms");
   const [sort, setSort] = useState<Sort>("Curated");
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [layout, setLayout] = useState<"grid" | "list">(() => {
+    try { return localStorage.getItem("ss-afterplay-collection-view") === "list" ? "list" : "grid"; }
+    catch { return "grid"; }
+  });
+  const { saved } = useSavedGames();
+  const changeLayout = (next: "grid" | "list") => {
+    setLayout(next);
+    try { localStorage.setItem("ss-afterplay-collection-view", next); } catch { /* Preference is optional. */ }
+  };
   const genres = useMemo(() => ["All genres", ...Array.from(new Set(games.map((game) => game.genre))).sort()], []);
   const platforms = useMemo(() => ["All platforms", ...Array.from(new Set(games.map((game) => game.platform))).sort()], []);
 
@@ -26,13 +37,14 @@ export default function Collection() {
       const matchesFilter = filter === "All Games" || g.status === filter;
       const matchesGenre = genreFilter === "All genres" || g.genre === genreFilter;
       const matchesPlatform = platformFilter === "All platforms" || g.platform === platformFilter;
+      const matchesSaved = !savedOnly || saved.includes(g.slug);
       const matchesQuery =
         !q ||
         g.title.toLowerCase().includes(q) ||
         g.genre.toLowerCase().includes(q) ||
         g.platform.toLowerCase().includes(q) ||
         String(g.year).includes(q);
-      return matchesFilter && matchesGenre && matchesPlatform && matchesQuery;
+      return matchesFilter && matchesGenre && matchesPlatform && matchesSaved && matchesQuery;
     });
     switch (sort) {
       case "Newest":
@@ -46,10 +58,24 @@ export default function Collection() {
       default:
         return filtered;
     }
-  }, [filter, genreFilter, platformFilter, query, sort]);
+  }, [filter, genreFilter, platformFilter, query, savedOnly, saved, sort]);
 
   const countFor = (f: Filter) =>
     f === "All Games" ? games.length : games.filter((g) => g.status === f).length;
+  const clearFilters = () => {
+    setFilter("All Games");
+    setGenreFilter("All genres");
+    setPlatformFilter("All platforms");
+    setSavedOnly(false);
+    setQuery("");
+  };
+  const activeFilters = [
+    ...(filter !== "All Games" ? [{ label: filter, clear: () => setFilter("All Games" as Filter) }] : []),
+    ...(genreFilter !== "All genres" ? [{ label: genreFilter, clear: () => setGenreFilter("All genres") }] : []),
+    ...(platformFilter !== "All platforms" ? [{ label: platformFilter, clear: () => setPlatformFilter("All platforms") }] : []),
+    ...(savedOnly ? [{ label: "Saved only", clear: () => setSavedOnly(false) }] : []),
+    ...(query ? [{ label: `“${query}”`, clear: () => setQuery("") }] : []),
+  ];
 
   return (
     <>
@@ -103,6 +129,16 @@ export default function Collection() {
                     </button>
                   );
                 })}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => setSavedOnly((current) => !current)} aria-pressed={savedOnly} className={`inline-flex items-center gap-2 border px-3 py-2 font-mono text-[9px] uppercase tracking-[0.16em] transition-colors ${savedOnly ? "border-amber bg-amber/10 text-amber" : "border-line text-grey hover:border-amber/50 hover:text-ivory"}`}>
+                  <Bookmark size={13} fill={savedOnly ? "currentColor" : "none"} />Saved <span className="text-faint">{saved.length}</span>
+                </button>
+                <div className="flex border border-line" aria-label="Collection layout">
+                  <button type="button" aria-label="Grid view" aria-pressed={layout === "grid"} onClick={() => changeLayout("grid")} className={`flex h-9 w-9 items-center justify-center ${layout === "grid" ? "bg-amber/10 text-amber" : "text-grey hover:text-ivory"}`}><Grid2X2 size={14} /></button>
+                  <button type="button" aria-label="List view" aria-pressed={layout === "list"} onClick={() => changeLayout("list")} className={`flex h-9 w-9 items-center justify-center ${layout === "list" ? "bg-amber/10 text-amber" : "text-grey hover:text-ivory"}`}><List size={14} /></button>
+                </div>
               </div>
 
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -163,6 +199,13 @@ export default function Collection() {
           </div>
         </div>
 
+        {activeFilters.length > 0 && (
+          <div className="mt-6 flex flex-wrap items-center gap-2" aria-label="Active filters">
+            {activeFilters.map((item) => <button key={item.label} onClick={item.clear} className="inline-flex items-center gap-2 border border-amber/30 bg-amber/[0.06] px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-amber hover:border-amber" aria-label={`Remove filter ${item.label}`}>{item.label}<X size={11} /></button>)}
+            <button onClick={clearFilters} className="px-2 py-1 font-mono text-[8px] uppercase tracking-[0.16em] text-faint underline decoration-line underline-offset-4 hover:text-ivory">Clear all</button>
+          </div>
+        )}
+
         {/* Result count */}
         <p className="mt-8 font-mono text-[9.5px] uppercase tracking-[0.26em] text-faint" role="status">
           Showing {results.length} of {games.length} titles
@@ -174,10 +217,10 @@ export default function Collection() {
 
         {/* Grid */}
         {results.length > 0 ? (
-          <motion.div layout className="mt-8 grid grid-cols-2 gap-x-5 gap-y-12 pb-10 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4">
+          <motion.div layout className={`mt-8 pb-10 ${layout === "grid" ? "grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4" : "flex flex-col gap-3"}`}>
             <AnimatePresence mode="popLayout">
               {results.map((g, i) => (
-                <GameCard key={g.slug} game={g} offset={i % 2 === 1} />
+                <GameCard key={g.slug} game={g} offset={layout === "grid" && i % 2 === 1} layout={layout} />
               ))}
             </AnimatePresence>
           </motion.div>
@@ -190,12 +233,7 @@ export default function Collection() {
               different shelf, or clear the search.
             </p>
             <button
-              onClick={() => {
-                setFilter("All Games");
-                setGenreFilter("All genres");
-                setPlatformFilter("All platforms");
-                setQuery("");
-              }}
+              onClick={clearFilters}
               className="mt-6 border border-amber/60 px-5 py-2.5 font-mono text-[9.5px] uppercase tracking-[0.22em] text-amber transition-colors hover:bg-amber hover:text-obsidian"
             >
               Reset the shelf
