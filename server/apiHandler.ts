@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { getDatabase } from "./mongo";
-import { clearAdminCookie, hasAdminConfig, isAdminRequest, setAdminCookie, verifyAdminPassword } from "./adminAuth";
+import { getDatabase } from "./mongo.js";
+import { clearAdminCookie, hasAdminConfig, isAdminRequest, setAdminCookie, verifyAdminPassword } from "./adminAuth.js";
 
 
 function json(res: VercelResponse, status: number, body: unknown) {
