@@ -28,6 +28,12 @@ const toDraft = (game: EditableGame): Draft => ({
   moments: (game.moments ?? []).map((moment) => `${moment.title} | ${moment.text}`).join("\n"),
   endingTitle: game.ending?.title ?? "", endingBody: game.ending?.body?.join("\n\n") ?? "", perspectiveQuote: game.perspective?.quote ?? "", perspectiveBody: game.perspective?.body?.join("\n\n") ?? "", published: game.published ?? true,
 });
+async function readApiJson(response: Response) {
+  const body = await response.text();
+  if (!body.trim()) throw new Error(`Archive API returned an empty response (HTTP ${response.status}). Check that Vercel deployed the /api functions.`);
+  try { return JSON.parse(body) as Record<string, any>; }
+  catch { throw new Error(`Archive API returned a non-JSON response (HTTP ${response.status}). Check the Vercel API deployment and routing.`); }
+}
 const paragraphs = (value: string) => value.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
 const parseRows = (value: string, columns: number) => value.split("\n").map((line) => line.split("|").map((part) => part.trim())).filter((parts) => parts.some(Boolean)).map((parts) => Array.from({ length: columns }, (_, i) => parts[i] ?? ""));
 function toGame(draft: Draft): EditableGame {
@@ -80,7 +86,7 @@ export default function Admin() {
   const loadRecords = async () => {
     const response = await fetch("/api/admin/games", { credentials: "same-origin" });
     if (response.status === 401) { setAuthenticated(false); return; }
-    const payload = await response.json();
+    const payload = await readApiJson(response);
     if (!response.ok) throw new Error(payload.error || "Could not load archive records.");
     setRecords(payload.games ?? []);
     setAuthenticated(true);
@@ -108,7 +114,7 @@ export default function Admin() {
     event.preventDefault(); setError(""); setChecking(true);
     try {
       const response = await fetch("/api/admin/login", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }) });
-      const payload = await response.json();
+      const payload = await readApiJson(response);
       if (!response.ok) throw new Error(payload.error || "Sign-in failed.");
       setPassword("");
       await loadRecords();
@@ -121,7 +127,7 @@ export default function Admin() {
     const game = toGame(draft);
     try {
       const response = await fetch("/api/admin/games", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(game) });
-      const payload = await response.json();
+      const payload = await readApiJson(response);
       if (!response.ok) throw new Error(payload.error || "Could not save this game.");
       setRecords((current) => [payload.game, ...current.filter((item) => item.slug !== game.slug)]);
       setSelectedSlug(game.slug);
@@ -137,7 +143,7 @@ export default function Admin() {
     setError(""); setSaving(true);
     try {
       const response = await fetch(`/api/admin/games/${encodeURIComponent(selectedSlug)}`, { method: "DELETE", credentials: "same-origin" });
-      const payload = await response.json();
+      const payload = await readApiJson(response);
       if (!response.ok) throw new Error(payload.error || "Could not remove this entry.");
       setRecords((current) => current.map((record) => record.slug === selectedSlug ? { ...record, deleted: true, published: false } : record));
       startNew();

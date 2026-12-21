@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getDatabase } from "../server/mongo";
 import { clearAdminCookie, hasAdminConfig, isAdminRequest, setAdminCookie, verifyAdminPassword } from "../server/adminAuth";
 
+
 function json(res: VercelResponse, status: number, body: unknown) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
