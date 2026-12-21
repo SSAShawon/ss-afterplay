@@ -11,7 +11,8 @@ import Characters from "./pages/Characters";
 import Memories from "./pages/Memories";
 import Journal from "./pages/Journal";
 import About from "./pages/About";
-import { getGame } from "./data/games";
+import Admin from "./pages/Admin";
+import { useArchiveGames } from "./lib/archiveGames";
 import { useSitePreferences } from "./lib/sitePreferences";
 
 /* ---------------- Cinematic opening portal ---------------- */
@@ -97,7 +98,8 @@ function Intro({ done }: { done: () => void }) {
 /* ---------------- App shell ---------------- */
 export default function App() {
   const [route, setRoute] = useState<Route>(readRouteFromLocation);
-  const [intro, setIntro] = useState(true);
+  const [intro, setIntro] = useState(() => readRouteFromLocation().page !== "admin");
+  const { games } = useArchiveGames();
   const systemReduceMotion = useReducedMotion();
   const { reduceMotion: userReduceMotion } = useSitePreferences();
   const reduce = systemReduceMotion || userReduceMotion;
@@ -119,7 +121,7 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
-    const game = route.page === "story" ? getGame(route.slug) : undefined;
+    const game = route.page === "story" ? games.find((entry) => entry.slug === route.slug) : undefined;
     const pageNames: Partial<Record<PageName, string>> = {
       home: "A Personal Gaming Archive",
       collection: "The Collection",
@@ -128,6 +130,7 @@ export default function App() {
       memories: "Memories",
       journal: "Journal",
       about: "About the Archive",
+      admin: "Admin — Manage Archive",
     };
     document.title = `${game ? game.title : pageNames[route.page] ?? "Archive"} — SS AFTERPLAY`;
     const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
@@ -136,7 +139,7 @@ export default function App() {
         ? `${game.title}: ${game.tagline} Read its story in the SS AFTERPLAY gaming archive.`
         : "SS AFTERPLAY — a personal gaming archive. Worlds explored, stories lived, characters remembered. The game may end. The experience never does.";
     }
-  }, [route]);
+  }, [route, games]);
 
   const nav = useMemo(() => ({ route, navigate }), [route, navigate]);
   const pageKey = route.page === "story" ? `story-${route.slug}` : route.page;
@@ -150,6 +153,7 @@ export default function App() {
       case "memories": return <Memories />;
       case "journal": return <Journal />;
       case "about": return <About />;
+      case "admin": return <Admin />;
       default: return <Home />;
     }
   };
@@ -157,6 +161,7 @@ export default function App() {
   return (
     <NavigationContext.Provider value={nav}>
       <div className="min-h-screen bg-obsidian text-ivory">
+        {route.page === "admin" ? <Admin /> : <>
         <AnimatePresence>{intro && <Intro done={() => setIntro(false)} />}</AnimatePresence>
         <div className={intro ? "invisible" : "visible"}>
           {!intro && <a href="#main-content" className="skip-link">Skip to content</a>}
@@ -176,6 +181,7 @@ export default function App() {
           </AnimatePresence>
           <Footer />
         </div>
+        </>}
       </div>
     </NavigationContext.Provider>
   );

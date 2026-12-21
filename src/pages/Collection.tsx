@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bookmark, Grid2X2, LibraryBig, List, Search, X } from "lucide-react";
 import { useSavedGames } from "../lib/savedGames";
-import { games, STATUS_ORDER, statusColor, type Status } from "../data/games";
+import { STATUS_ORDER, statusColor, type Status } from "../data/games";
+import { useArchiveGames } from "../lib/archiveGames";
 import GameCard from "../components/GameCard";
 import { PageHeader } from "../components/ui";
 
@@ -13,6 +14,7 @@ const FILTERS: Filter[] = ["All Games", ...STATUS_ORDER];
 const SORTS: Sort[] = ["Curated", "Newest", "Oldest", "Highest Rated", "A – Z"];
 
 export default function Collection() {
+  const { games } = useArchiveGames();
   const [filter, setFilter] = useState<Filter>("All Games");
   const [query, setQuery] = useState("");
   const [genreFilter, setGenreFilter] = useState("All genres");
@@ -28,8 +30,8 @@ export default function Collection() {
     setLayout(next);
     try { localStorage.setItem("ss-afterplay-collection-view", next); } catch { /* Preference is optional. */ }
   };
-  const genres = useMemo(() => ["All genres", ...Array.from(new Set(games.map((game) => game.genre))).sort()], []);
-  const platforms = useMemo(() => ["All platforms", ...Array.from(new Set(games.map((game) => game.platform))).sort()], []);
+  const genres = useMemo(() => ["All genres", ...Array.from(new Set(games.map((game) => game.genre))).sort()], [games]);
+  const platforms = useMemo(() => ["All platforms", ...Array.from(new Set(games.map((game) => game.platform))).sort()], [games]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -58,7 +60,7 @@ export default function Collection() {
       default:
         return filtered;
     }
-  }, [filter, genreFilter, platformFilter, query, savedOnly, saved, sort]);
+  }, [filter, genreFilter, platformFilter, query, savedOnly, saved, sort, games]);
 
   const countFor = (f: Filter) =>
     f === "All Games" ? games.length : games.filter((g) => g.status === f).length;

@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
-import { games } from "../data/games";
+import { useArchiveGames } from "../lib/archiveGames";
 import { characters, journal, memories } from "../data/archive";
 import { useNav } from "../lib/nav";
 import { useSitePreferences } from "../lib/sitePreferences";
@@ -12,6 +12,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 function Hero() {
   const { navigate } = useNav();
+  const { games } = useArchiveGames();
   const systemReduceMotion = useReducedMotion();
   const { reduceMotion: userReduceMotion } = useSitePreferences();
   const reduce = systemReduceMotion || userReduceMotion;
@@ -233,6 +234,7 @@ function Manifesto() {
 
 function FeaturedStories() {
   const { navigate } = useNav();
+  const { games } = useArchiveGames();
   const featured = games[0];
   const side = [games[1], games[2]];
 
@@ -343,6 +345,7 @@ function FeaturedStories() {
 
 function CollectionStrip() {
   const { navigate } = useNav();
+  const { games } = useArchiveGames();
   return (
     <section className="py-16 md:py-24">
       <div className="mx-auto w-full max-w-[1500px] px-5 md:px-10">

@@ -8,7 +8,8 @@ export type PageName =
   | "characters"
   | "memories"
   | "journal"
-  | "about";
+  | "about"
+  | "admin";
 
 export interface Route {
   page: PageName;
@@ -27,7 +28,7 @@ export const NavigationContext = createContext<NavState>({
 
 export const useNav = () => useContext(NavigationContext);
 
-const PAGES: PageName[] = ["home", "collection", "stories", "story", "characters", "memories", "journal", "about"];
+const PAGES: PageName[] = ["home", "collection", "stories", "story", "characters", "memories", "journal", "about", "admin"];
 export function readRouteFromLocation(): Route {
   const params = new URLSearchParams(window.location.search);
   const paramPage = params.get("page");
