@@ -11,6 +11,7 @@ import Characters from "./pages/Characters";
 import Memories from "./pages/Memories";
 import Journal from "./pages/Journal";
 import About from "./pages/About";
+import { getGame } from "./data/games";
 
 /* ---------------- Cinematic opening portal ---------------- */
 function Intro({ done }: { done: () => void }) {
@@ -102,6 +103,23 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    const game = route.page === "story" ? getGame(route.slug) : undefined;
+    const pageNames: Partial<Record<PageName, string>> = {
+      home: "A Personal Gaming Archive",
+      collection: "The Collection",
+      stories: "Stories",
+      characters: "Characters",
+      memories: "Memories",
+      journal: "Journal",
+      about: "About the Archive",
+    };
+    document.title = `${game ? game.title : pageNames[route.page] ?? "Archive"} — SS AFTERPLAY`;
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) {
+      description.content = game
+        ? `${game.title}: ${game.tagline} Read its story in the SS AFTERPLAY gaming archive.`
+        : "SS AFTERPLAY — a personal gaming archive. Worlds explored, stories lived, characters remembered. The game may end. The experience never does.";
+    }
   }, [route]);
 
   const nav = useMemo(() => ({ route, navigate }), [route, navigate]);
@@ -125,14 +143,22 @@ export default function App() {
       <div className="min-h-screen bg-obsidian text-ivory">
         <AnimatePresence>{intro && <Intro done={() => setIntro(false)} />}</AnimatePresence>
         <div className={intro ? "invisible" : "visible"}>
-        <div className="grain" aria-hidden />
-        <Nav />
-        <AnimatePresence mode="wait">
-          <motion.main key={pageKey} initial={{ opacity: 0, y: reduce ? 0 : 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -10 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
-            {renderPage()}
-          </motion.main>
-        </AnimatePresence>
-        <Footer />
+          {!intro && <a href="#main-content" className="skip-link">Skip to content</a>}
+          <div className="grain" aria-hidden />
+          <Nav />
+          <AnimatePresence mode="wait">
+            <motion.main
+              id="main-content"
+              key={pageKey}
+              initial={{ opacity: 0, y: reduce ? 0 : 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: reduce ? 0 : -10 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {renderPage()}
+            </motion.main>
+          </AnimatePresence>
+          <Footer />
         </div>
       </div>
     </NavigationContext.Provider>

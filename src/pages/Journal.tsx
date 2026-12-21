@@ -74,6 +74,7 @@ export default function Journal() {
                         src={entry.image}
                         alt={entry.imageCaption ?? ""}
                         loading="lazy"
+                        decoding="async"
                         className="aspect-[16/9] w-full object-cover transition-transform duration-[1400ms] hover:scale-[1.03]"
                       />
                     </div>

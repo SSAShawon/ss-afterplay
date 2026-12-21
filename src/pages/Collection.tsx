@@ -14,19 +14,25 @@ const SORTS: Sort[] = ["Curated", "Newest", "Oldest", "Highest Rated", "A – Z"
 export default function Collection() {
   const [filter, setFilter] = useState<Filter>("All Games");
   const [query, setQuery] = useState("");
+  const [genreFilter, setGenreFilter] = useState("All genres");
+  const [platformFilter, setPlatformFilter] = useState("All platforms");
   const [sort, setSort] = useState<Sort>("Curated");
+  const genres = useMemo(() => ["All genres", ...Array.from(new Set(games.map((game) => game.genre))).sort()], []);
+  const platforms = useMemo(() => ["All platforms", ...Array.from(new Set(games.map((game) => game.platform))).sort()], []);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     const filtered = games.filter((g) => {
       const matchesFilter = filter === "All Games" || g.status === filter;
+      const matchesGenre = genreFilter === "All genres" || g.genre === genreFilter;
+      const matchesPlatform = platformFilter === "All platforms" || g.platform === platformFilter;
       const matchesQuery =
         !q ||
         g.title.toLowerCase().includes(q) ||
         g.genre.toLowerCase().includes(q) ||
         g.platform.toLowerCase().includes(q) ||
         String(g.year).includes(q);
-      return matchesFilter && matchesQuery;
+      return matchesFilter && matchesGenre && matchesPlatform && matchesQuery;
     });
     switch (sort) {
       case "Newest":
@@ -40,7 +46,7 @@ export default function Collection() {
       default:
         return filtered;
     }
-  }, [filter, query, sort]);
+  }, [filter, genreFilter, platformFilter, query, sort]);
 
   const countFor = (f: Filter) =>
     f === "All Games" ? games.length : games.filter((g) => g.status === f).length;
@@ -99,8 +105,8 @@ export default function Collection() {
                 })}
               </div>
 
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <label className="group relative block sm:w-64">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <label className="group relative block sm:w-56 lg:w-64">
                   <Search
                     size={14}
                     className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-faint transition-colors group-focus-within:text-amber"
@@ -123,6 +129,18 @@ export default function Collection() {
                   )}
                 </label>
 
+                <label className="flex items-center gap-2">
+                  <span className="sr-only">Filter by genre</span>
+                  <select value={genreFilter} onChange={(e) => setGenreFilter(e.target.value)} className="w-full cursor-pointer border border-line bg-charcoal px-3 py-2.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ivory focus:border-amber/60 focus:outline-none sm:w-auto" aria-label="Filter by genre">
+                    {genres.map((genre) => <option key={genre} value={genre} className="bg-charcoal">{genre}</option>)}
+                  </select>
+                </label>
+                <label className="flex items-center gap-2">
+                  <span className="sr-only">Filter by platform</span>
+                  <select value={platformFilter} onChange={(e) => setPlatformFilter(e.target.value)} className="w-full cursor-pointer border border-line bg-charcoal px-3 py-2.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ivory focus:border-amber/60 focus:outline-none sm:w-auto" aria-label="Filter by platform">
+                    {platforms.map((platform) => <option key={platform} value={platform} className="bg-charcoal">{platform}</option>)}
+                  </select>
+                </label>
                 <label className="flex items-center gap-3">
                   <span className="font-mono text-[9px] uppercase tracking-[0.24em] text-faint">
                     Sort
@@ -149,6 +167,8 @@ export default function Collection() {
         <p className="mt-8 font-mono text-[9.5px] uppercase tracking-[0.26em] text-faint" role="status">
           Showing {results.length} of {games.length} titles
           {filter !== "All Games" && <> — {filter}</>}
+          {genreFilter !== "All genres" && <> — {genreFilter}</>}
+          {platformFilter !== "All platforms" && <> — {platformFilter}</>}
           {query && <> — “{query}”</>}
         </p>
 
@@ -172,6 +192,8 @@ export default function Collection() {
             <button
               onClick={() => {
                 setFilter("All Games");
+                setGenreFilter("All genres");
+                setPlatformFilter("All platforms");
                 setQuery("");
               }}
               className="mt-6 border border-amber/60 px-5 py-2.5 font-mono text-[9.5px] uppercase tracking-[0.22em] text-amber transition-colors hover:bg-amber hover:text-obsidian"

@@ -71,6 +71,7 @@ export default function Characters() {
                       src={c.portrait}
                       alt={`Portrait of ${c.name}`}
                       loading="lazy"
+                      decoding="async"
                       className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-[1500ms] group-hover:scale-[1.04]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-transparent" aria-hidden />
@@ -126,6 +127,7 @@ export default function Characters() {
                       src={c.portrait}
                       alt={`Portrait of ${c.name}`}
                       loading="lazy"
+                      decoding="async"
                       className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-[1400ms] group-hover:scale-[1.06]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent to-charcoal/30" aria-hidden />

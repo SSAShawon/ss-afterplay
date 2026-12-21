@@ -115,7 +115,7 @@ function Chapter({
   children: ReactNode;
 }) {
   return (
-    <section className={`border-t border-line/70 ${atmo.sectionPad}`}>
+    <section id={`chapter-${no}`} className={`scroll-mt-24 border-t border-line/70 ${atmo.sectionPad}`}>
       <div className="mx-auto grid w-full max-w-[1500px] gap-8 px-5 md:px-10 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-3">
           <div className="lg:sticky lg:top-28">
@@ -187,7 +187,7 @@ function PullQuote({ children }: { children: ReactNode }) {
 function SpoilerGate({ game, onReveal }: { game: Game; onReveal: () => void }) {
   const { navigate } = useNav();
   return (
-    <section className="border-t border-line/70">
+    <section id="chapter-03" className="scroll-mt-24 border-t border-line/70">
       <div className="mx-auto w-full max-w-[1500px] px-5 py-16 md:px-10 md:py-24">
         <Reveal>
           <div className="relative overflow-hidden border border-dashed border-amber/40 bg-charcoal/50 px-6 py-12 text-center md:py-16">
@@ -241,7 +241,7 @@ function StoryHero({ game, atmo }: { game: Game; atmo: AtmoSpec }) {
   return (
     <section ref={ref} className="relative flex min-h-[94svh] flex-col overflow-hidden">
       <motion.div style={{ y }} className="absolute inset-0" aria-hidden>
-        <img src={game.wide} alt="" className="h-[115%] w-full object-cover" />
+        <img src={game.wide} alt="" fetchPriority="high" decoding="async" className="h-[115%] w-full object-cover" />
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/35 to-obsidian/50" aria-hidden />
       <div className="absolute inset-0 bg-gradient-to-r from-obsidian/60 via-transparent to-transparent" aria-hidden />
@@ -419,6 +419,7 @@ export default function StoryPage({ slug }: { slug?: string }) {
   const atmo = ATMO[game.atmosphere];
   const idx = storyGames.findIndex((g) => g.slug === game.slug);
   const next = storyGames[(idx + 1) % storyGames.length];
+  const previous = storyGames[(idx - 1 + storyGames.length) % storyGames.length];
 
   return (
     <div className={atmo.page}>
@@ -430,6 +431,21 @@ export default function StoryPage({ slug }: { slug?: string }) {
       />
 
       <StoryHero game={game} atmo={atmo} />
+
+      <nav aria-label="Story chapters" className="sticky top-[68px] z-30 border-y border-line bg-obsidian/90 backdrop-blur-md md:top-[76px]">
+        <div className="mx-auto flex max-w-[1500px] gap-1 overflow-x-auto px-5 py-2 [scrollbar-width:none] md:px-10 [&::-webkit-scrollbar]:hidden">
+          {[
+            ["01", "Beginning"], ["02", "World"], ["03", revealed ? "Story" : "Spoilers"],
+            ...(game.characters.length ? [["04", "Characters"]] : []),
+            ...(revealed && game.moments.length ? [["05", "Moments"]] : []),
+            ...(revealed ? [["06", "Ending"]] : []), ["07", "Perspective"],
+          ].map(([number, label]) => (
+            <a key={number} href={`#chapter-${number}`} className="shrink-0 px-3 py-2 font-mono text-[8px] uppercase tracking-[0.17em] text-grey transition-colors hover:bg-amber/10 hover:text-amber focus-visible:outline focus-visible:outline-1 focus-visible:outline-amber sm:text-[9px]">
+              <span className="mr-1.5 text-amber/70">{number}</span>{label}
+            </a>
+          ))}
+        </div>
+      </nav>
 
       {/* 01 — The Beginning */}
       <Chapter no="01" label="The Beginning" title={game.beginning.title} atmo={atmo}>
@@ -513,6 +529,7 @@ export default function StoryPage({ slug }: { slug?: string }) {
                           src={m.image}
                           alt=""
                           loading="lazy"
+                          decoding="async"
                           className="aspect-[16/10] w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.05]"
                         />
                       </div>
@@ -535,7 +552,7 @@ export default function StoryPage({ slug }: { slug?: string }) {
       )}
 
       {/* 07 — My Perspective */}
-      <section className="border-t border-line/70">
+      <section id="chapter-07" className="scroll-mt-24 border-t border-line/70">
         <div className="mx-auto w-full max-w-[1500px] px-5 py-16 md:px-10 md:py-24">
           <Reveal>
             <div className="border border-line bg-charcoal/70 p-7 md:p-12">
@@ -586,6 +603,13 @@ export default function StoryPage({ slug }: { slug?: string }) {
         </div>
       </section>
 
+      <div className="mx-auto flex w-full max-w-[1500px] justify-start px-5 py-7 md:px-10">
+        <button onClick={() => navigate("story", previous.slug)} className="group inline-flex items-center gap-3 border border-line px-4 py-3 text-left transition-colors hover:border-amber/50" aria-label={`Previous story: ${previous.title}`}>
+          <ArrowLeft size={14} className="text-amber transition-transform group-hover:-translate-x-1" />
+          <span><span className="block font-mono text-[8px] uppercase tracking-[0.2em] text-faint">Previous story</span><span className="mt-1 block font-display text-sm text-ivory group-hover:text-amber">{previous.title}</span></span>
+        </button>
+      </div>
+
       {/* Next story */}
       <section
         className="group relative cursor-pointer overflow-hidden border-t border-line"
@@ -593,12 +617,13 @@ export default function StoryPage({ slug }: { slug?: string }) {
         tabIndex={0}
         role="link"
         aria-label={`Next story: ${next.title}`}
-        onKeyDown={(e) => e.key === "Enter" && navigate("story", next.slug)}
+        onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), navigate("story", next.slug))}
       >
         <img
           src={next.cover}
           alt=""
           loading="lazy"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover object-top opacity-40 transition-all duration-[1400ms] group-hover:scale-[1.04] group-hover:opacity-55"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/60 to-transparent" aria-hidden />

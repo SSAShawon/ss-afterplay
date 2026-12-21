@@ -14,7 +14,7 @@ export default function GameCard({ game, offset = false }: { game: Game; offset?
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className={`group cursor-pointer ${offset ? "md:translate-y-10" : ""}`}
+      className={`group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber ${offset ? "md:translate-y-10" : ""}`}
       onClick={() => navigate("story", game.slug)}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -31,6 +31,7 @@ export default function GameCard({ game, offset = false }: { game: Game; offset?
           src={game.cover}
           alt={`${game.title} key art`}
           loading="lazy"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.06]"
         />
         <div
@@ -53,7 +54,7 @@ export default function GameCard({ game, offset = false }: { game: Game; offset?
         {/* bottom overlay */}
         <div className="absolute inset-x-0 bottom-0 p-4">
           <StatusMark status={game.status} />
-          <p className="mt-2 translate-y-2 font-display text-[15px] italic leading-snug text-ivory/0 transition-all duration-500 group-hover:translate-y-0 group-hover:text-ivory/90">
+          <p className="mt-2 font-display text-[13px] italic leading-snug text-ivory/85 sm:text-[15px] md:translate-y-2 md:text-ivory/0 md:transition-all md:duration-500 md:group-hover:translate-y-0 md:group-hover:text-ivory/90 md:group-focus-within:translate-y-0 md:group-focus-within:text-ivory/90">
             {game.tagline}
           </p>
         </div>
@@ -70,6 +71,7 @@ export default function GameCard({ game, offset = false }: { game: Game; offset?
         <p className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.22em] text-faint">
           {game.genre} — {game.year}
         </p>
+        <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.2em] text-faint/80">{game.platform}</p>
       </div>
     </motion.article>
   );

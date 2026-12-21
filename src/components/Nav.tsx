@@ -21,6 +21,15 @@ export default function Nav() {
   }, [route]);
 
   useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
@@ -71,7 +80,7 @@ export default function Nav() {
               Vol. 01 — MMXXVI
             </span>
             <button
-              className="flex h-10 w-10 items-center justify-center border border-ivory/20 text-ivory transition-colors hover:border-amber lg:hidden"
+              className="flex h-10 w-10 items-center justify-center border border-ivory/20 text-ivory transition-colors hover:border-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber lg:hidden"
               onClick={() => setOpen(true)}
               aria-label="Open menu"
             >
@@ -112,7 +121,8 @@ export default function Nav() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.08 + i * 0.06, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                   onClick={() => navigate(link.page)}
-                  className="group flex items-baseline gap-4 border-b border-line/70 py-4 text-left last:border-none"
+                  aria-current={isActive(link.page) ? "page" : undefined}
+                  className="group flex items-baseline gap-4 border-b border-line/70 py-4 text-left last:border-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber"
                 >
                   <span className="font-mono text-[10px] tracking-[0.3em] text-amber">
                     {link.index}

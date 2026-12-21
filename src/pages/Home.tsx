@@ -32,6 +32,7 @@ function Hero() {
         <motion.img
           src="/images/hero.jpg"
           alt=""
+          fetchPriority="high"
           initial={{ scale: reduce ? 1 : 1.14 }}
           animate={{ scale: 1 }}
           transition={{ duration: 2.6, ease: EASE }}
@@ -261,7 +262,7 @@ function FeaturedStories() {
             tabIndex={0}
             role="link"
             aria-label={`Read the story of ${featured.title}`}
-            onKeyDown={(e) => e.key === "Enter" && navigate("story", featured.slug)}
+            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), navigate("story", featured.slug))}
           >
             <img
               src={featured.cover}
@@ -300,13 +301,14 @@ function FeaturedStories() {
                 tabIndex={0}
                 role="link"
                 aria-label={`Read the story of ${g.title}`}
-                onKeyDown={(e) => e.key === "Enter" && navigate("story", g.slug)}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), navigate("story", g.slug))}
               >
                 <div className="relative col-span-2 overflow-hidden">
                   <img
                     src={g.cover}
                     alt={`${g.title} key art`}
                     loading="lazy"
+                    decoding="async"
                     className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-[1400ms] group-hover:scale-[1.07]"
                   />
                 </div>
@@ -374,6 +376,7 @@ function CollectionStrip() {
                   src={g.cover}
                   alt=""
                   loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-[1200ms] group-hover:scale-[1.07]"
                 />
                 <span className="absolute inset-0 bg-gradient-to-t from-obsidian/70 to-transparent opacity-60 transition-opacity group-hover:opacity-30" aria-hidden />
@@ -414,7 +417,7 @@ function Fragments() {
 
       <div className="mt-10 grid gap-6 md:grid-cols-3">
         <Reveal>
-          <article className={`${card} min-h-[380px]`} onClick={() => navigate("memories")} tabIndex={0} role="link" aria-label="Open Memories" onKeyDown={(e) => e.key === "Enter" && navigate("memories")}>
+          <article className={`${card} min-h-[380px]`} onClick={() => navigate("memories")} tabIndex={0} role="link" aria-label="Open Memories" onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), navigate("memories"))}>
             <img src={memory.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1500ms] group-hover:scale-[1.05]" />
             <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-obsidian/10" aria-hidden />
             <div className="absolute inset-x-0 bottom-0 p-6">
@@ -426,7 +429,7 @@ function Fragments() {
         </Reveal>
 
         <Reveal delay={0.1}>
-          <article className={`${card} min-h-[380px] md:-translate-y-4`} onClick={() => navigate("characters")} tabIndex={0} role="link" aria-label="Open Characters" onKeyDown={(e) => e.key === "Enter" && navigate("characters")}>
+          <article className={`${card} min-h-[380px] md:-translate-y-4`} onClick={() => navigate("characters")} tabIndex={0} role="link" aria-label="Open Characters" onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), navigate("characters"))}>
             <img src={character.portrait} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-[1500ms] group-hover:scale-[1.05]" />
             <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-obsidian/10" aria-hidden />
             <div className="absolute inset-x-0 bottom-0 p-6">
@@ -440,7 +443,7 @@ function Fragments() {
         </Reveal>
 
         <Reveal delay={0.2}>
-          <article className="group flex min-h-[380px] cursor-pointer flex-col justify-between border border-line bg-charcoal p-6 transition-colors duration-500 hover:border-amber/40" onClick={() => navigate("journal")} tabIndex={0} role="link" aria-label="Open Journal" onKeyDown={(e) => e.key === "Enter" && navigate("journal")}>
+          <article className="group flex min-h-[380px] cursor-pointer flex-col justify-between border border-line bg-charcoal p-6 transition-colors duration-500 hover:border-amber/40" onClick={() => navigate("journal")} tabIndex={0} role="link" aria-label="Open Journal" onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), navigate("journal"))}>
             <div>
               <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-amber">From the Journal</p>
               <p className="mt-6 font-mono text-[10px] tracking-[0.24em] text-faint">{entry.date}</p>
@@ -467,6 +470,7 @@ function Closing() {
         src="https://images.pexels.com/photos/11564057/pexels-photo-11564057.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200"
         alt=""
         loading="lazy"
+        decoding="async"
         className="absolute inset-0 h-full w-full object-cover"
         aria-hidden
       />
