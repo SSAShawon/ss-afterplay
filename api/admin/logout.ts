@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import handler from "../[...path]";
+import { handleApiRequest } from "../../server/apiHandler";
 
-export default function adminLogout(req: VercelRequest, res: VercelResponse) {
-  return handler(req, res, "admin/logout");
+export default function routeHandler(req: VercelRequest, res: VercelResponse) {
+  return handleApiRequest(req, res, "admin/logout");
 }
