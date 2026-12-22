@@ -31,7 +31,7 @@ const toDraft = (game: EditableGame): Draft => ({
 });
 async function readApiJson(response: Response) {
   const body = await response.text();
-  if (!body.trim()) throw new Error(`Archive API returned an empty response (HTTP ${response.status}). Check that Vercel deployed the /api functions.`);
+  if (!body.trim()) throw new Error(`Archive API ${response.url} returned an empty response (HTTP ${response.status} ${response.statusText}; ${response.headers.get("content-type") || "no content type"}). A 405 means the request reached a route that rejected its HTTP method before returning JSON.`);
   try { return JSON.parse(body) as Record<string, any>; }
   catch { const contentType = response.headers.get("content-type") || "unknown content type"; throw new Error(`Expected JSON from ${response.url}, but received ${contentType} (HTTP ${response.status}). The request may have fallen through to the SPA page instead of a deployed API function.`); }
 }
