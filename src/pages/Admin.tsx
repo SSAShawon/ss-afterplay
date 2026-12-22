@@ -95,7 +95,7 @@ function ContentManager() {
   const [busy, setBusy] = useState(false);
   const fields = CONTENT_FIELDS[kind];
   const load = async (type = kind) => {
-    const response = await fetch(`/api/admin/${type}`, { credentials: "same-origin" });
+    const response = await fetch(`/api/admin/content?kind=${encodeURIComponent(type)}`, { credentials: "same-origin" });
     const payload = await readApiJson(response);
     if (!response.ok) throw new Error(payload.error || "Could not load entries.");
     const starter = type === "characters" ? starterCharacters : type === "memories" ? starterMemories : type === "journal" ? starterJournal : starterTimeline;
@@ -112,7 +112,7 @@ function ContentManager() {
     const id = String(draft.id || slugify(title));
     const data = { ...draft, id, title: title || String(draft.name || ""), ...(kind === "journal" ? { body: String(draft.body || "").split(/\n\s*\n/).map((p: string) => p.trim()).filter(Boolean) } : {}) };
     try {
-      const response = await fetch(`/api/admin/${kind}`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const response = await fetch(`/api/admin/content?kind=${encodeURIComponent(kind)}`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
       const payload = await readApiJson(response);
       if (!response.ok) throw new Error(payload.error || "Could not save entry.");
       setDraft(payload.entry); setSelected(id); await load(); setMessage("Saved. Published entries are now available on the site.");
@@ -121,7 +121,7 @@ function ContentManager() {
   };
   const removeContent = async (id: string) => {
     if (!window.confirm("Remove this entry from the public section?")) return;
-    const response = await fetch(`/api/admin/${kind}`, { method: "DELETE", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+    const response = await fetch(`/api/admin/content?kind=${encodeURIComponent(kind)}`, { method: "DELETE", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
     if (response.ok) { await load(); fresh(); setMessage("Entry removed from the public section."); }
   };
   return <section className="mt-14 border-t border-line pt-10">
