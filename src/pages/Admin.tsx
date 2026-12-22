@@ -33,7 +33,7 @@ async function readApiJson(response: Response) {
   const body = await response.text();
   if (!body.trim()) throw new Error(`Archive API returned an empty response (HTTP ${response.status}). Check that Vercel deployed the /api functions.`);
   try { return JSON.parse(body) as Record<string, any>; }
-  catch { throw new Error(`Archive API returned a non-JSON response (HTTP ${response.status}). Check the Vercel API deployment and routing.`); }
+  catch { const contentType = response.headers.get("content-type") || "unknown content type"; throw new Error(`Expected JSON from ${response.url}, but received ${contentType} (HTTP ${response.status}). The request may have fallen through to the SPA page instead of a deployed API function.`); }
 }
 const paragraphs = (value: string) => value.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
 const parseRows = (value: string, columns: number) => value.split("\n").map((line) => line.split("|").map((part) => part.trim())).filter((parts) => parts.some(Boolean)).map((parts) => Array.from({ length: columns }, (_, i) => parts[i] ?? ""));
