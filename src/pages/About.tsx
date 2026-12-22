@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, Check, Feather, X } from "lucide-react";
-import { timeline } from "../data/archive";
+import { timeline as starterTimeline } from "../data/archive";
+import { useArchiveContent } from "../lib/useArchiveContent";
 import { useNav } from "../lib/nav";
 import { Kicker, PageHeader, Reveal } from "../components/ui";
 
@@ -59,6 +60,7 @@ function IsIsNot() {
 }
 
 function Timeline() {
+  const timeline = useArchiveContent("timeline", starterTimeline);
   const { navigate } = useNav();
   return (
     <section className="mx-auto w-full max-w-[1500px] px-5 py-16 md:px-10 md:py-24">

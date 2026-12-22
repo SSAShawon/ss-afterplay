@@ -33,6 +33,16 @@ export async function handleApiRequest(req: VercelRequest, res: VercelResponse, 
   }
 
   try {
+    if (path.startsWith("content/") && method === "GET") {
+      const kind = path.slice("content/".length);
+      if (!["characters", "memories", "journal", "timeline"].includes(kind)) return json(res, 404, { error: "Content type not found." });
+      const db = await getDatabase();
+      const stored = await db.collection("site_content").find({ kind }, { projection: { _id: 0 } }).toArray();
+      const hiddenIds = stored.filter((entry) => entry.deleted === true || entry.published === false).map((entry) => entry.id);
+      const entries = stored.filter((entry) => entry.deleted !== true && entry.published !== false);
+      return json(res, 200, { entries, hiddenIds });
+    }
+
     if (path === "games" && method === "GET") {
       const db = await getDatabase();
       const records = await db.collection("games").find({}, { projection: { _id: 0 } }).toArray();
@@ -59,6 +69,28 @@ export async function handleApiRequest(req: VercelRequest, res: VercelResponse, 
       if (!isAdminRequest(req)) return json(res, 401, { error: "Sign in to manage the archive." });
       const db = await getDatabase();
       const collection = db.collection("games");
+      const contentMatch = path.match(/^admin\/content\/(characters|memories|journal|timeline)(?:\/([^/]+))?$/);
+      if (contentMatch) {
+        const content = db.collection("site_content");
+        const kind = contentMatch[1];
+        if (method === "GET" && !contentMatch[2]) {
+          const entries = await content.find({ kind, deleted: { $ne: true } }, { projection: { _id: 0 } }).sort({ updatedAt: -1 }).toArray();
+          return json(res, 200, { entries });
+        }
+        if (method === "POST" && !contentMatch[2]) {
+          const data = req.body && typeof req.body === "object" ? req.body as Record<string, unknown> : {};
+          const title = typeof data.title === "string" ? data.title.trim() : "";
+          const id = typeof data.id === "string" ? data.id.trim().toLowerCase() : "";
+          if (!title || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) return json(res, 400, { error: "Add a title and a URL-safe ID." });
+          const entry = { ...data, id, title, kind, published: data.published !== false, updatedAt: new Date().toISOString(), deleted: false };
+          await content.updateOne({ kind, id }, { $set: entry, $setOnInsert: { createdAt: entry.updatedAt } }, { upsert: true });
+          return json(res, 200, { entry });
+        }
+        if (method === "DELETE" && contentMatch[2]) {
+          await content.updateOne({ kind, id: decodeURIComponent(contentMatch[2]) }, { $set: { deleted: true, published: false, updatedAt: new Date().toISOString() } });
+          return json(res, 200, { ok: true });
+        }
+      }
 
       if (path === "admin/games" && method === "GET") {
         const records = await collection.find({}, { projection: { _id: 0 } }).sort({ updatedAt: -1, title: 1 }).toArray();
