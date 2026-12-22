@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { ArrowUpRight, CloudRain, Crown, Heart, Shuffle, Sparkles, Swords } from "lucide-react";
-import { memories, type MemoryCategory } from "../data/archive";
+import { memories as starterMemories, type MemoryCategory } from "../data/archive";
+import { useArchiveContent } from "../lib/useArchiveContent";
 import { useNav } from "../lib/nav";
 import { Kicker, PageHeader, Reveal } from "../components/ui";
 
@@ -25,6 +26,7 @@ function CategoryTag({ category }: { category: MemoryCategory }) {
 
 export default function Memories() {
   const { navigate } = useNav();
+  const memories = useArchiveContent("memories", starterMemories);
   const featured = memories.find((m) => m.featured) ?? memories[0];
   const rest = memories.filter((m) => m.id !== featured.id);
 

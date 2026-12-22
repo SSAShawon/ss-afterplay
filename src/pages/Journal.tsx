@@ -1,9 +1,11 @@
 import { ArrowUpRight, Feather } from "lucide-react";
-import { journal } from "../data/archive";
+import { journal as starterJournal } from "../data/archive";
+import { useArchiveContent } from "../lib/useArchiveContent";
 import { useNav } from "../lib/nav";
 import { PageHeader, Reveal } from "../components/ui";
 
 export default function Journal() {
+  const journal = useArchiveContent("journal", starterJournal);
   const { navigate } = useNav();
 
   return (

@@ -2,7 +2,8 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useArchiveGames } from "../lib/archiveGames";
-import { characters, journal, memories } from "../data/archive";
+import { characters as starterCharacters, journal as starterJournal, memories as starterMemories } from "../data/archive";
+import { useArchiveContent } from "../lib/useArchiveContent";
 import { useNav } from "../lib/nav";
 import { useSitePreferences } from "../lib/sitePreferences";
 import ArchiveImage from "../components/ArchiveImage";
@@ -406,6 +407,9 @@ function CollectionStrip() {
 
 function Fragments() {
   const { navigate } = useNav();
+  const memories = useArchiveContent("memories", starterMemories);
+  const characters = useArchiveContent("characters", starterCharacters);
+  const journal = useArchiveContent("journal", starterJournal);
   const memory = memories[0];
   const character = characters[0];
   const entry = journal[0];

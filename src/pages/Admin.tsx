@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { BookOpen, Check, Gamepad2, LogOut, Plus, Save, Search, Shield, Trash2 } from "lucide-react";
 import { STATUS_ORDER, type Atmosphere, type Game, type Status } from "../data/games";
+import { characters as starterCharacters, memories as starterMemories, journal as starterJournal, timeline as starterTimeline } from "../data/archive";
 import { useArchiveGames } from "../lib/archiveGames";
 import { useNav } from "../lib/nav";
 
@@ -61,6 +62,81 @@ function TextField({ label, value, onChange, placeholder = "", rows = 5 }: { lab
   return <label className={labelClass}>{label}<textarea className={`${inputClass} resize-y leading-relaxed`} rows={rows} value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} /></label>;
 }
 
+type ContentKind = "characters" | "memories" | "journal" | "timeline";
+const CONTENT_FIELDS: Record<ContentKind, { key: string; label: string; multiline?: boolean; options?: string[] }[]> = {
+  characters: [
+    { key: "name", label: "Character name" }, { key: "gameTitle", label: "Game" }, { key: "gameSlug", label: "Game page slug" },
+    { key: "role", label: "Role" }, { key: "portrait", label: "Portrait image URL" }, { key: "background", label: "Background", multiline: true },
+    { key: "impression", label: "Your impression", multiline: true }, { key: "quote", label: "Quote", multiline: true },
+  ],
+  memories: [
+    { key: "title", label: "Moment title" }, { key: "category", label: "Category", options: ["Most Emotional Moment", "Best Plot Twist", "Most Beautiful Scene", "Best Ending", "Most Epic Battle", "Saddest Moment"] }, { key: "gameTitle", label: "Game" },
+    { key: "gameSlug", label: "Game page slug" }, { key: "image", label: "Image URL" }, { key: "caption", label: "Image caption" },
+    { key: "description", label: "What happened / why it matters", multiline: true },
+  ],
+  journal: [
+    { key: "title", label: "Entry title" }, { key: "date", label: "Date" }, { key: "gameTitle", label: "Related game (optional)" },
+    { key: "gameSlug", label: "Game page slug (optional)" }, { key: "image", label: "Image URL (optional)" },
+    { key: "imageCaption", label: "Image caption" }, { key: "body", label: "Entry text · separate paragraphs with blank lines", multiline: true },
+  ],
+  timeline: [
+    { key: "years", label: "Time period / years" }, { key: "title", label: "Milestone title" },
+    { key: "gameTitle", label: "Related game (optional)" }, { key: "gameSlug", label: "Game page slug (optional)" },
+    { key: "text", label: "Milestone story", multiline: true },
+  ],
+};
+function slugify(value: string) { return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+function ContentManager() {
+  const [kind, setKind] = useState<ContentKind>("characters");
+  const [items, setItems] = useState<Record<string, any>[]>([]);
+  const [draft, setDraft] = useState<Record<string, any>>({});
+  const [selected, setSelected] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const fields = CONTENT_FIELDS[kind];
+  const load = async (type = kind) => {
+    const response = await fetch(`/api/admin/content/${type}`, { credentials: "same-origin" });
+    const payload = await readApiJson(response);
+    if (!response.ok) throw new Error(payload.error || "Could not load entries.");
+    const starter = type === "characters" ? starterCharacters : type === "memories" ? starterMemories : type === "journal" ? starterJournal : starterTimeline;
+    const byId = new Map<string, Record<string, any>>();
+    starter.forEach((entry) => byId.set(entry.id, entry as unknown as Record<string, any>));
+    (payload.entries ?? []).forEach((entry: Record<string, any>) => byId.set(entry.id, entry));
+    setItems(Array.from(byId.values()));
+  };
+  useEffect(() => { load().catch((error) => setMessage(error.message)); setDraft({ published: true }); setSelected(null); }, [kind]);
+  const fresh = () => { setSelected(null); setDraft({ published: true }); setMessage(""); };
+  const saveContent = async (event: FormEvent) => {
+    event.preventDefault(); setBusy(true); setMessage("");
+    const title = String(draft.title || draft.name || "").trim();
+    const id = String(draft.id || slugify(title));
+    const data = { ...draft, id, title: title || String(draft.name || ""), ...(kind === "journal" ? { body: String(draft.body || "").split(/\n\s*\n/).map((p: string) => p.trim()).filter(Boolean) } : {}) };
+    try {
+      const response = await fetch(`/api/admin/content/${kind}`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const payload = await readApiJson(response);
+      if (!response.ok) throw new Error(payload.error || "Could not save entry.");
+      setDraft(payload.entry); setSelected(id); await load(); setMessage("Saved. Published entries are now available on the site.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save entry."); }
+    finally { setBusy(false); }
+  };
+  const removeContent = async (id: string) => {
+    if (!window.confirm("Remove this entry from the public section?")) return;
+    const response = await fetch(`/api/admin/content/${kind}/${encodeURIComponent(id)}`, { method: "DELETE", credentials: "same-origin" });
+    if (response.ok) { await load(); fresh(); setMessage("Entry removed from the public section."); }
+  };
+  return <section className="mt-14 border-t border-line pt-10">
+    <div className="mb-6"><p className="font-mono text-[9px] uppercase tracking-[0.25em] text-amber">More archive sections</p><h2 className="mt-2 font-display text-3xl">Characters, memories & journal</h2><p className="mt-2 text-sm text-grey">Add a character profile, a moment worth keeping, or a journal entry. Images accept a URL; game links use the game page slug.</p></div>
+    <div className="mb-5 flex flex-wrap gap-2">{([ ["characters", "Characters"], ["memories", "Memories"], ["journal", "Journal"], ["timeline", "About · timeline"] ] as [ContentKind, string][]).map(([value, label]) => <button key={value} onClick={() => setKind(value)} className={`border px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.16em] ${kind === value ? "border-amber bg-amber/10 text-amber" : "border-line text-grey hover:border-amber"}`}>{label}</button>)}</div>
+    <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <aside className="border border-line bg-charcoal/40 p-3"><button onClick={fresh} className="mb-3 flex w-full items-center justify-center gap-2 bg-amber px-3 py-3 font-mono text-[9px] uppercase tracking-[0.15em] text-obsidian"><Plus size={13}/>Add {kind.slice(0,-1)}</button><div className="max-h-[460px] space-y-1 overflow-auto">{items.map((item) => <button key={item.id} onClick={() => { setSelected(item.id); setDraft({ ...item, body: Array.isArray(item.body) ? item.body.join("\\n\\n") : item.body }); setMessage(""); }} className={`block w-full border px-3 py-3 text-left ${selected === item.id ? "border-amber/50 bg-amber/5" : "border-transparent hover:border-line"}`}><span className="block truncate font-display text-base">{item.title || item.name}</span><span className="mt-1 block truncate font-mono text-[8px] uppercase text-faint">{item.gameTitle || item.category || item.date || "Archive entry"}</span></button>)}</div></aside>
+      <form onSubmit={saveContent} className="border border-line bg-charcoal/40 p-5 sm:p-7"><div className="mb-5 flex items-center justify-between border-b border-line pb-4"><div><p className="font-mono text-[8px] uppercase tracking-[0.2em] text-amber">{selected ? "Edit entry" : "New entry"}</p><p className="mt-1 text-xs text-grey">Required: title (or name). ID is generated automatically.</p></div>{selected && <button type="button" onClick={() => removeContent(selected)} className="border border-red-900/50 px-3 py-2 font-mono text-[8px] uppercase text-red-300">Remove</button>}</div>
+      <div className="grid gap-4 sm:grid-cols-2">{fields.map((field) => <label key={field.key} className={`${labelClass} ${field.multiline ? "sm:col-span-2" : ""}`}>{field.label}{field.options ? <select className={inputClass} value={draft[field.key] ?? field.options[0]} onChange={(e) => setDraft({ ...draft, [field.key]: e.target.value })}>{field.options.map((option) => <option key={option}>{option}</option>)}</select> : field.multiline ? <textarea rows={field.key === "body" ? 8 : 4} className={`${inputClass} resize-y`} value={draft[field.key] ?? ""} onChange={(e) => setDraft({ ...draft, [field.key]: e.target.value })}/> : <input className={inputClass} value={draft[field.key] ?? ""} onChange={(e) => setDraft({ ...draft, [field.key]: e.target.value })}/>}</label>)}</div>
+      <div className="mt-5 flex flex-wrap gap-5 border border-line p-4"><label className="flex items-center gap-3"><input type="checkbox" checked={draft.published !== false && draft.deleted !== true} onChange={(e) => setDraft({ ...draft, published: e.target.checked, deleted: false })} className="accent-amber"/><span className="text-sm">Visible on the public site</span></label>{kind !== "journal" && <label className="flex items-center gap-3"><input type="checkbox" checked={Boolean(draft.featured)} onChange={(e) => setDraft({ ...draft, featured: e.target.checked })} className="accent-amber"/><span className="text-sm">Feature this entry</span></label>}</div>
+      {message && <p className="mt-4 border border-line p-3 text-sm text-amber">{message}</p>}<button disabled={busy} className="mt-5 inline-flex items-center gap-2 bg-amber px-5 py-3 font-mono text-[9px] uppercase tracking-[0.15em] text-obsidian disabled:opacity-50"><Save size={13}/>{busy ? "Saving…" : "Save entry"}</button></form>
+    </div>
+  </section>;
+}
+
 export default function Admin() {
   const { games } = useArchiveGames();
   const { navigate } = useNav();
@@ -74,6 +150,7 @@ export default function Admin() {
   const [query, setQuery] = useState("");
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  const [activeArea, setActiveArea] = useState<"games" | "content">("games");
 
   const allRecords = useMemo(() => {
     const bySlug = new Map<string, EditableGame>();
@@ -191,11 +268,13 @@ export default function Admin() {
       </header>
 
       <div className="mx-auto max-w-[1600px] px-4 py-8 sm:px-7 lg:px-10 lg:py-12">
-        <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-          <div><p className="font-mono text-[9px] uppercase tracking-[0.28em] text-amber">Personal gaming archive</p><h1 className="mt-3 font-display text-4xl sm:text-5xl">Manage your <span className="italic text-amber">worlds.</span></h1><p className="mt-3 max-w-xl text-sm text-grey">Draft and publish the game entries and stories that appear on your public site.</p></div>
-          <button onClick={startNew} className="inline-flex items-center justify-center gap-2 bg-amber px-5 py-3 font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-obsidian hover:bg-ivory"><Plus size={14} />New game entry</button>
+        <div className="mb-6 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div><p className="font-mono text-[9px] uppercase tracking-[0.28em] text-amber">Personal gaming archive</p><h1 className="mt-3 font-display text-4xl sm:text-5xl">Your archive, <span className="italic text-amber">beautifully kept.</span></h1><p className="mt-3 max-w-xl text-sm text-grey">Manage the stories, people and moments visitors see on your site.</p></div>
+          {activeArea === "games" && <button onClick={startNew} className="inline-flex items-center justify-center gap-2 bg-amber px-5 py-3 font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-obsidian hover:bg-ivory"><Plus size={14} />New game</button>}
         </div>
+        <nav className="mb-8 flex flex-wrap gap-2 border-b border-line pb-4">{([["games", "Games & stories"], ["content", "Characters · memories · journal"]] as ["games" | "content", string][]).map(([area, label]) => <button key={area} onClick={() => setActiveArea(area)} className={`border px-4 py-3 font-mono text-[9px] uppercase tracking-[0.15em] transition-colors ${activeArea === area ? "border-amber bg-amber/10 text-amber" : "border-line text-grey hover:border-amber hover:text-ivory"}`}>{label}</button>)}</nav>
 
+        {activeArea === "games" && <>
         <div className="mb-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[[String(allRecords.length).padStart(2, "0"), "Entries"], [String(allRecords.filter((game) => game.published && !game.deleted).length).padStart(2, "0"), "Published"], [String(allRecords.filter((game) => !game.published && !game.deleted).length).padStart(2, "0"), "Drafts"], ["MONGODB", "Storage"]].map(([value, label]) => <div key={label} className="border border-line bg-charcoal/60 px-4 py-4"><p className="font-display text-2xl text-ivory">{value}</p><p className="mt-1 font-mono text-[8px] uppercase tracking-[0.2em] text-faint">{label}</p></div>)}
         </div>
@@ -244,6 +323,8 @@ export default function Admin() {
             <div className="flex flex-wrap justify-end gap-3 pb-16"><button type="button" onClick={startNew} className="border border-line px-5 py-3 font-mono text-[9px] uppercase tracking-[0.16em] text-grey hover:border-amber hover:text-ivory">Clear form</button><button type="submit" disabled={saving} className="inline-flex items-center gap-2 bg-amber px-6 py-3 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-obsidian hover:bg-ivory disabled:opacity-50"><Check size={13} />{saving ? "Saving…" : "Save game entry"}</button></div>
           </form>
         </div>
+        </>}
+        {activeArea === "content" && <ContentManager />}
       </div>
     </main>
   );

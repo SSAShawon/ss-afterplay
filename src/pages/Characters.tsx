@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import { ArrowUpRight, Quote } from "lucide-react";
-import { characters } from "../data/archive";
+import { characters as starterCharacters } from "../data/archive";
+import { useArchiveContent } from "../lib/useArchiveContent";
 import { useNav } from "../lib/nav";
 import { PageHeader, Reveal } from "../components/ui";
 
 export default function Characters() {
   const { navigate } = useNav();
+  const characters = useArchiveContent("characters", starterCharacters);
   const [gameFilter, setGameFilter] = useState<string>("All");
 
   const gameTitles = useMemo(
