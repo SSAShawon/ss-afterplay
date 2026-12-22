@@ -5,7 +5,7 @@ export function useArchiveContent<T>(kind: "characters" | "memories" | "journal"
   const [items, setItems] = useState(fallback);
   useEffect(() => {
     let active = true;
-    fetch(`/api/content/${kind}`, { headers: { Accept: "application/json" } })
+    fetch(`/api/${kind}`, { headers: { Accept: "application/json" } })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("Content API unavailable")))
       .then((result: { entries?: (T & { id?: string })[]; hiddenIds?: string[] }) => {
         if (!active) return;
