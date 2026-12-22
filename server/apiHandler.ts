@@ -69,15 +69,15 @@ export async function handleApiRequest(req: VercelRequest, res: VercelResponse, 
       if (!isAdminRequest(req)) return json(res, 401, { error: "Sign in to manage the archive." });
       const db = await getDatabase();
       const collection = db.collection("games");
-      const contentMatch = path.match(/^admin\/content\/(characters|memories|journal|timeline)(?:\/([^/]+))?$/);
+      const contentMatch = path.match(/^admin\/content\/(characters|memories|journal|timeline)$/);
       if (contentMatch) {
         const content = db.collection("site_content");
         const kind = contentMatch[1];
-        if (method === "GET" && !contentMatch[2]) {
+        if (method === "GET") {
           const entries = await content.find({ kind, deleted: { $ne: true } }, { projection: { _id: 0 } }).sort({ updatedAt: -1 }).toArray();
           return json(res, 200, { entries });
         }
-        if (method === "POST" && !contentMatch[2]) {
+        if (method === "POST") {
           const data = req.body && typeof req.body === "object" ? req.body as Record<string, unknown> : {};
           const title = typeof data.title === "string" ? data.title.trim() : "";
           const id = typeof data.id === "string" ? data.id.trim().toLowerCase() : "";
@@ -86,8 +86,11 @@ export async function handleApiRequest(req: VercelRequest, res: VercelResponse, 
           await content.updateOne({ kind, id }, { $set: entry, $setOnInsert: { createdAt: entry.updatedAt } }, { upsert: true });
           return json(res, 200, { entry });
         }
-        if (method === "DELETE" && contentMatch[2]) {
-          await content.updateOne({ kind, id: decodeURIComponent(contentMatch[2]) }, { $set: { deleted: true, published: false, updatedAt: new Date().toISOString() } });
+        if (method === "DELETE") {
+          const id = typeof req.body?.id === "string" ? req.body.id.trim() : "";
+          if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) return json(res, 400, { error: "A valid entry ID is required." });
+          const result = await content.updateOne({ kind, id }, { $set: { deleted: true, published: false, updatedAt: new Date().toISOString() } });
+          if (!result.matchedCount) return json(res, 404, { error: "Entry not found." });
           return json(res, 200, { ok: true });
         }
       }
