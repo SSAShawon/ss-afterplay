@@ -22,7 +22,7 @@ function IsIsNot() {
       <div className="grid gap-px border border-line bg-line md:grid-cols-2">
         <Reveal className="bg-obsidian">
           <div className="p-7 md:p-10">
-            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-amber">
+            <p className="eyebrow">
               What This Archive Is
             </p>
             <ul className="mt-7 space-y-5">
@@ -39,7 +39,7 @@ function IsIsNot() {
         </Reveal>
         <Reveal delay={0.1} className="bg-obsidian">
           <div className="p-7 md:p-10">
-            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-faint">
+            <p className="meta">
               What It Is Not
             </p>
             <ul className="mt-7 space-y-5">
@@ -95,7 +95,7 @@ function Timeline() {
                   }`}
                   aria-hidden
                 />
-                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-amber">
+                <p className="eyebrow">
                   {era.years}
                 </p>
                 <h3 className="mt-3 font-display text-3xl font-medium text-ivory md:text-4xl">
@@ -107,7 +107,7 @@ function Timeline() {
                 {era.gameSlug && (
                   <button
                     onClick={() => navigate("story", era.gameSlug)}
-                    className="group mt-5 inline-flex items-center gap-2 border border-line px-4 py-2.5 font-mono text-[8.5px] uppercase tracking-[0.18em] text-grey transition-colors hover:border-amber hover:text-ivory"
+                    className="group mt-5 inline-flex items-center gap-2 border border-line px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-grey transition-colors hover:border-amber hover:text-ivory"
                   >
                     Era marker — {era.gameTitle}
                     <ArrowUpRight size={11} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -137,7 +137,7 @@ export default function About() {
         intro="SS AFTERPLAY is the museum one player built for the games that built them. This page explains why it exists, what it refuses to be, and how the journey unfolded."
       />
 
-      <main>
+      <div>
         <section className="mx-auto w-full max-w-[1500px] px-5 pt-14 md:px-10 md:pt-20">
           <div className="grid gap-12 lg:grid-cols-12">
             <Reveal className="lg:col-span-7">
@@ -180,7 +180,7 @@ export default function About() {
                 <Feather size={18} strokeWidth={1.5} />
               </span>
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-amber">
+                <p className="eyebrow">
                   A Note on Placeholder Content
                 </p>
                 <p className="mt-3 max-w-3xl text-sm leading-relaxed text-grey">
@@ -205,7 +205,7 @@ export default function About() {
             <Reveal delay={0.1}>
               <button
                 onClick={() => navigate("collection")}
-                className="group inline-flex items-center gap-3 bg-amber px-7 py-4 font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-obsidian transition-colors hover:bg-ivory"
+                className="group inline-flex items-center gap-3 bg-amber px-7 py-4 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-obsidian transition-colors hover:bg-ivory"
               >
                 Enter the Collection
                 <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
@@ -213,7 +213,7 @@ export default function About() {
             </Reveal>
           </div>
         </section>
-      </main>
+      </div>
     </>
   );
 }

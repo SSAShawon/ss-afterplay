@@ -663,9 +663,9 @@ export const getGame = (slug?: string) => games.find((g) => g.slug === slug);
 export const storyGames = games.filter((g) => g.status !== "Want to Play");
 
 export const statusColor: Record<Status, string> = {
-  Completed: "#D99A54",
-  "Currently Playing": "#EAE6DE",
-  "On Hold": "#929096",
+  Completed: "#E3AA6B",
+  "Currently Playing": "#8EA88F",
+  "On Hold": "#ACA398",
   Dropped: "#8A6D4F",
-  "Want to Play": "#5F5D63",
+  "Want to Play": "#7D746A",
 };
