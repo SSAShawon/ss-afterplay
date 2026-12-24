@@ -28,22 +28,22 @@ export default function Journal() {
         </div>
       </PageHeader>
 
-      <main className="mx-auto w-full max-w-[1200px] px-5 pb-28 md:px-10">
+      <div className="mx-auto w-full max-w-[1040px] px-5 pb-28 md:px-8 lg:px-10">
         {journal.map((entry, i) => (
           <Reveal key={entry.id} delay={Math.min(i * 0.04, 0.15)}>
             <article className="group grid gap-6 border-t border-line py-12 first:border-t-0 md:grid-cols-[170px_1fr] md:gap-10 md:py-14">
               {/* Date rail */}
               <div className="md:pt-2">
-                <p className="font-mono text-[10px] tracking-[0.26em] text-amber">
+                <p className="eyebrow">
                   {entry.date}
                 </p>
-                <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.22em] text-faint">
+                <p className="mt-2 meta">
                   Entry {String(journal.length - i).padStart(2, "0")}
                 </p>
                 {entry.gameTitle && (
                   <button
                     onClick={() => entry.gameSlug && navigate("story", entry.gameSlug)}
-                    className="mt-5 hidden items-center gap-1.5 border border-line px-3 py-2 font-mono text-[8.5px] uppercase tracking-[0.16em] text-grey transition-colors hover:border-amber hover:text-ivory md:inline-flex"
+                    className="mt-5 hidden items-center gap-1.5 btn-quiet px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-grey transition-colors hover:border-amber hover:text-ivory md:inline-flex"
                   >
                     {entry.gameTitle}
                     <ArrowUpRight size={10} />
@@ -81,10 +81,7 @@ export default function Journal() {
                       />
                     </div>
                     {entry.imageCaption && (
-                      <figcaption className="mt-3 flex items-center gap-3 font-mono text-[9px] uppercase tracking-[0.22em] text-faint">
-                        <span className="h-px w-6 bg-amber/60" aria-hidden />
-                        {entry.imageCaption}
-                      </figcaption>
+                      <figcaption className="mt-3 meta">{entry.imageCaption}</figcaption>
                     )}
                   </figure>
                 )}
@@ -92,7 +89,7 @@ export default function Journal() {
                 {entry.gameTitle && (
                   <button
                     onClick={() => entry.gameSlug && navigate("story", entry.gameSlug)}
-                    className="mt-6 inline-flex items-center gap-1.5 font-mono text-[8.5px] uppercase tracking-[0.2em] text-grey transition-colors hover:text-amber md:hidden"
+                    className="mt-6 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-grey transition-colors hover:text-amber md:hidden"
                   >
                     Filed under {entry.gameTitle}
                     <ArrowUpRight size={10} />
@@ -112,7 +109,7 @@ export default function Journal() {
             </p>
           </div>
         </Reveal>
-      </main>
+      </div>
     </>
   );
 }

@@ -99,10 +99,10 @@ export default function Collection() {
         </div>
       </PageHeader>
 
-      <main className="mx-auto w-full max-w-[1500px] px-5 pb-28 md:px-10">
+      <div className="shell pb-28">
         {/* Controls */}
         <div>
-          <div className="sticky top-[68px] z-30 -mx-5 border-b border-line bg-obsidian/90 px-5 py-4 backdrop-blur-md md:top-[76px] md:-mx-10 md:px-10">
+          <div className="sticky top-[68px] z-30 -mx-5 border-b border-line bg-obsidian/90 px-5 py-4 backdrop-blur-xl md:top-[76px] md:-mx-8 md:px-8 lg:-mx-10 lg:px-10">
             <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
               <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter by status">
                 {FILTERS.map((f) => {
@@ -113,7 +113,7 @@ export default function Collection() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setFilter(f)}
-                      className={`inline-flex items-center gap-2 border px-3.5 py-2 font-mono text-[9.5px] uppercase tracking-[0.18em] transition-all duration-300 ${
+                      className={`inline-flex items-center gap-2 border px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition-all duration-300 ${
                         active
                           ? "border-amber bg-amber/10 text-ivory"
                           : "border-line text-grey hover:border-ivory/30 hover:text-ivory"
@@ -134,7 +134,7 @@ export default function Collection() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <button type="button" onClick={() => setSavedOnly((current) => !current)} aria-pressed={savedOnly} className={`inline-flex items-center gap-2 border px-3 py-2 font-mono text-[9px] uppercase tracking-[0.16em] transition-colors ${savedOnly ? "border-amber bg-amber/10 text-amber" : "border-line text-grey hover:border-amber/50 hover:text-ivory"}`}>
+                <button type="button" onClick={() => setSavedOnly((current) => !current)} aria-pressed={savedOnly} className={`inline-flex items-center gap-2 border px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${savedOnly ? "border-amber bg-amber/10 text-amber" : "border-line text-grey hover:border-amber/50 hover:text-ivory"}`}>
                   <Bookmark size={13} fill={savedOnly ? "currentColor" : "none"} />Saved <span className="text-faint">{saved.length}</span>
                 </button>
                 <div className="flex border border-line" aria-label="Collection layout">
@@ -180,7 +180,7 @@ export default function Collection() {
                   </select>
                 </label>
                 <label className="flex items-center gap-3">
-                  <span className="font-mono text-[9px] uppercase tracking-[0.24em] text-faint">
+                  <span className="meta">
                     Sort
                   </span>
                   <select
@@ -204,12 +204,12 @@ export default function Collection() {
         {activeFilters.length > 0 && (
           <div className="mt-6 flex flex-wrap items-center gap-2" aria-label="Active filters">
             {activeFilters.map((item) => <button key={item.label} onClick={item.clear} className="inline-flex items-center gap-2 border border-amber/30 bg-amber/[0.06] px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-amber hover:border-amber" aria-label={`Remove filter ${item.label}`}>{item.label}<X size={11} /></button>)}
-            <button onClick={clearFilters} className="px-2 py-1 font-mono text-[8px] uppercase tracking-[0.16em] text-faint underline decoration-line underline-offset-4 hover:text-ivory">Clear all</button>
+            <button onClick={clearFilters} className="px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-faint underline decoration-line underline-offset-4 hover:text-ivory">Clear all</button>
           </div>
         )}
 
         {/* Result count */}
-        <p className="mt-8 font-mono text-[9.5px] uppercase tracking-[0.26em] text-faint" role="status">
+        <p className="mt-8 meta" role="status">
           Showing {results.length} of {games.length} titles
           {filter !== "All Games" && <> — {filter}</>}
           {genreFilter !== "All genres" && <> — {genreFilter}</>}
@@ -219,10 +219,10 @@ export default function Collection() {
 
         {/* Grid */}
         {results.length > 0 ? (
-          <motion.div layout className={`mt-8 pb-10 ${layout === "grid" ? "grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4" : "flex flex-col gap-3"}`}>
+          <motion.div layout className={`mt-8 pb-10 ${layout === "grid" ? "grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4" : "flex flex-col gap-3"}`}>
             <AnimatePresence mode="popLayout">
-              {results.map((g, i) => (
-                <GameCard key={g.slug} game={g} offset={layout === "grid" && i % 2 === 1} layout={layout} />
+              {results.map((g) => (
+                <GameCard key={g.slug} game={g} layout={layout} />
               ))}
             </AnimatePresence>
           </motion.div>
@@ -243,11 +243,11 @@ export default function Collection() {
           </div>
         )}
 
-        <p className="mt-6 border-t border-line pt-6 font-mono text-[9px] uppercase leading-relaxed tracking-[0.2em] text-faint">
+        <p className="mt-6 border-t border-line pt-6 meta">
           Placeholder library — every title above is a fictional sample entry demonstrating
           the archive. Replace with your real collection.
         </p>
-      </main>
+      </div>
     </>
   );
 }

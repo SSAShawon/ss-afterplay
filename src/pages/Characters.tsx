@@ -34,13 +34,13 @@ export default function Characters() {
       >
         <div className="text-right">
           <p className="font-display text-6xl font-light text-ivory">{characters.length}</p>
-          <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.28em] text-faint">
+          <p className="mt-1 meta">
             Kept in memory
           </p>
         </div>
       </PageHeader>
 
-      <main className="mx-auto w-full max-w-[1500px] px-5 pb-28 md:px-10">
+      <div className="shell pb-28">
         {/* Filter */}
         <Reveal>
           <div className="flex flex-wrap items-center gap-2 border-b border-line pb-6" role="tablist" aria-label="Filter characters by game">
@@ -50,7 +50,7 @@ export default function Characters() {
                 role="tab"
                 aria-selected={gameFilter === t}
                 onClick={() => setGameFilter(t)}
-                className={`border px-3.5 py-2 font-mono text-[9.5px] uppercase tracking-[0.16em] transition-all duration-300 ${
+                className={`border px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition-all duration-300 ${
                   gameFilter === t
                     ? "border-amber bg-amber/10 text-ivory"
                     : "border-line text-grey hover:border-ivory/30 hover:text-ivory"
@@ -77,7 +77,7 @@ export default function Characters() {
                       className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-[1500ms] group-hover:scale-[1.04]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-transparent" aria-hidden />
-                    <span className="absolute left-5 top-5 font-mono text-[9px] uppercase tracking-[0.28em] text-amber">
+                    <span className="absolute left-5 top-5 eyebrow">
                       Remembered Nº {String(i + 1).padStart(2, "0")}
                     </span>
                   </div>
@@ -87,16 +87,16 @@ export default function Characters() {
                         <h2 className="font-display text-3xl font-medium text-ivory md:text-4xl">
                           {c.name}
                         </h2>
-                        <p className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.24em] text-amber">
+                        <p className="mt-1.5 eyebrow">
                           {c.role}
                         </p>
                       </div>
                       <button
                         onClick={() => navigate("story", c.gameSlug)}
-                        className="group/link inline-flex items-center gap-1.5 border border-line px-3 py-2 font-mono text-[8.5px] uppercase tracking-[0.18em] text-grey transition-colors hover:border-amber hover:text-ivory"
+                        className="btn-quiet"
                       >
                         {c.gameTitle}
-                        <ArrowUpRight size={11} className="transition-transform group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
+                        <ArrowUpRight size={11} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                       </button>
                     </div>
                     <p className="mt-5 text-[15px] leading-relaxed text-grey">{c.background}</p>
@@ -138,7 +138,7 @@ export default function Characters() {
                     <h3 className="font-display text-[22px] font-medium leading-tight text-ivory transition-colors group-hover:text-amber md:text-2xl">
                       {c.name}
                     </h3>
-                    <p className="mt-1 font-mono text-[8.5px] uppercase tracking-[0.22em] text-amber">
+                    <p className="mt-1 eyebrow">
                       {c.role}
                     </p>
                     <p className="mt-3 line-clamp-3 text-[13.5px] leading-relaxed text-grey">
@@ -154,7 +154,7 @@ export default function Characters() {
                     )}
                     <button
                       onClick={() => navigate("story", c.gameSlug)}
-                      className="mt-auto inline-flex items-center gap-1.5 pt-5 font-mono text-[8.5px] uppercase tracking-[0.2em] text-faint transition-colors hover:text-amber"
+                      className="mt-auto inline-flex items-center gap-1.5 pt-5 meta transition-colors hover:text-amber"
                     >
                       From {c.gameTitle}
                       <ArrowUpRight size={11} />
@@ -171,7 +171,7 @@ export default function Characters() {
             No one from that world is filed here yet.
           </p>
         )}
-      </main>
+      </div>
     </>
   );
 }

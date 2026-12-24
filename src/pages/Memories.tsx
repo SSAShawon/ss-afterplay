@@ -17,7 +17,7 @@ const CATEGORY_ICON: Record<MemoryCategory, ComponentType<{ size?: number | stri
 function CategoryTag({ category }: { category: MemoryCategory }) {
   const Icon = CATEGORY_ICON[category];
   return (
-    <span className="inline-flex items-center gap-2 border border-amber/40 bg-obsidian/60 px-3 py-1.5 font-mono text-[8.5px] uppercase tracking-[0.22em] text-amber backdrop-blur-sm">
+    <span className="inline-flex items-center gap-2 border border-amber/40 bg-obsidian/60 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-amber backdrop-blur-sm">
       <Icon size={11} />
       {category}
     </span>
@@ -50,7 +50,7 @@ export default function Memories() {
         </div>
       </PageHeader>
 
-      <main className="mx-auto w-full max-w-[1500px] px-5 pb-28 md:px-10">
+      <div className="shell pb-28">
         {/* Featured memory */}
         <Reveal>
           <article className="group grid overflow-hidden border border-line bg-charcoal lg:grid-cols-12">
@@ -72,15 +72,15 @@ export default function Memories() {
               <p className="mt-4 text-[15px] leading-relaxed text-grey">
                 {featured.description}
               </p>
-              <p className="mt-5 font-mono text-[9px] uppercase tracking-[0.22em] text-faint">
+              <p className="mt-5 meta">
                 {featured.caption}
               </p>
               <button
                 onClick={() => navigate("story", featured.gameSlug)}
-                className="group/btn mt-7 inline-flex w-fit items-center gap-2 border border-line px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.2em] text-grey transition-colors hover:border-amber hover:text-ivory"
+                className="btn-quiet mt-7 w-fit"
               >
                 From {featured.gameTitle}
-                <ArrowUpRight size={12} className="transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
+                <ArrowUpRight size={12} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </button>
             </div>
           </article>
@@ -89,7 +89,7 @@ export default function Memories() {
         {/* Memory wall */}
         <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {rest.map((m, i) => (
-            <Reveal key={m.id} delay={Math.min(i * 0.06, 0.25)} className={i % 3 === 1 ? "lg:translate-y-8" : ""}>
+            <Reveal key={m.id} delay={Math.min(i * 0.06, 0.25)} className="">
               <article
                 className="group flex h-full cursor-pointer flex-col border border-line bg-charcoal transition-colors duration-500 hover:border-amber/40"
                 onClick={() => navigate("story", m.gameSlug)}
@@ -110,7 +110,7 @@ export default function Memories() {
                   <div className="absolute left-4 top-4">
                     <CategoryTag category={m.category} />
                   </div>
-                  <span className="absolute bottom-3 right-4 font-mono text-[9px] tracking-[0.26em] text-ivory/60">
+                  <span className="absolute bottom-3 right-4 meta text-ivory/60">
                     Nº {String(i + 2).padStart(2, "0")}
                   </span>
                 </div>
@@ -122,7 +122,7 @@ export default function Memories() {
                     {m.description}
                   </p>
                   <div className="mt-auto flex items-center justify-between pt-5">
-                    <span className="font-mono text-[8.5px] uppercase tracking-[0.2em] text-faint">
+                    <span className="meta">
                       {m.gameTitle}
                     </span>
                     <ArrowUpRight
@@ -142,7 +142,7 @@ export default function Memories() {
             <span className="text-amber">which is the archive&apos;s only admission rule.</span>
           </p>
         </Reveal>
-      </main>
+      </div>
     </>
   );
 }

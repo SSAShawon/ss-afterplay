@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, Waves, X } from "lucide-react";
+import { Menu, Sparkles, X } from "lucide-react";
 import { useSitePreferences } from "../lib/sitePreferences";
 import { NAV_LINKS, useNav, type PageName } from "../lib/nav";
 import { BrandMark } from "./ui";
@@ -18,9 +18,7 @@ export default function Nav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    setOpen(false);
-  }, [route]);
+  useEffect(() => { setOpen(false); }, [route]);
 
   useEffect(() => {
     if (!open) return;
@@ -33,66 +31,73 @@ export default function Nav() {
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open ]);
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
 
   const isActive = (page: PageName) =>
     route.page === page || (page === "stories" && route.page === "story");
 
+  const shortLabel = (label: string) => label.replace(/^The /, "");
+
   return (
     <>
-      <motion.header
-        initial={reduceMotion ? false : { y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: reduceMotion ? 0.01 : 0.9, delay: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
           scrolled
-            ? "border-b border-line bg-obsidian/85 backdrop-blur-md"
-            : "border-b border-transparent bg-transparent"
+            ? "border-b border-line bg-obsidian/90 backdrop-blur-xl"
+            : "border-b border-transparent bg-gradient-to-b from-obsidian/75 to-transparent"
         }`}
       >
-        <div className="mx-auto flex h-[68px] w-full max-w-[1600px] items-center justify-between px-5 md:h-[76px] md:px-10">
+        <div className="shell flex h-[68px] items-center justify-between md:h-[76px]">
           <BrandMark />
 
-          <nav className="hidden items-center gap-7 lg:flex xl:gap-9" aria-label="Primary">
-            {NAV_LINKS.map((link) => (
-              <button
-                key={link.page}
-                onClick={() => navigate(link.page)}
-                className={`group relative flex items-center gap-2 py-2 font-mono text-[10.5px] uppercase tracking-[0.24em] transition-colors duration-300 ${
-                  isActive(link.page) ? "text-ivory" : "text-grey hover:text-ivory"
-                }`}
-                aria-current={isActive(link.page) ? "page" : undefined}
-              >
-                <span
-                  className={`h-[5px] w-[5px] rounded-full bg-amber transition-all duration-300 ${
-                    isActive(link.page) ? "opacity-100 scale-100" : "opacity-0 scale-50 group-hover:opacity-60"
+          <nav className="hidden items-center gap-8 lg:flex" aria-label="Primary">
+            {NAV_LINKS.map((link) => {
+              const active = isActive(link.page);
+              return (
+                <button
+                  key={link.page}
+                  onClick={() => navigate(link.page)}
+                  className={`relative py-2 text-[13px] font-medium transition-colors duration-300 ${
+                    active ? "text-ivory" : "text-grey hover:text-ivory"
                   }`}
-                  aria-hidden
-                />
-                {link.label}
-              </button>
-            ))}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {shortLabel(link.label)}
+                  <span
+                    className={`absolute inset-x-0 -bottom-[2px] h-[2px] bg-amber transition-all duration-300 ${
+                      active ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
+                    }`}
+                    aria-hidden
+                  />
+                </button>
+              );
+            })}
           </nav>
 
-          <div className="flex items-center gap-3 sm:gap-4">
-            <div className="hidden items-center gap-1 sm:flex" aria-label="Display preferences">
-              <button type="button" onClick={toggleMotion} title={reduceMotion ? "Enable motion" : "Reduce motion"} aria-label={reduceMotion ? "Enable motion" : "Reduce motion"} aria-pressed={reduceMotion} className={`flex h-9 w-9 items-center justify-center border transition-colors hover:border-amber hover:text-amber ${reduceMotion ? "border-amber text-amber" : "border-line text-grey"}`}>
-                <Waves size={15} />
-              </button>
-            </div>
+          <div className="flex items-center gap-3">
             <button
-              className="flex h-10 w-10 items-center justify-center border border-ivory/20 text-ivory transition-colors hover:border-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber lg:hidden"
+              type="button"
+              onClick={toggleMotion}
+              title={reduceMotion ? "Enable motion" : "Reduce motion"}
+              aria-label={reduceMotion ? "Enable motion" : "Reduce motion"}
+              aria-pressed={reduceMotion}
+              className={`hidden h-9 w-9 items-center justify-center border transition-colors sm:flex ${
+                reduceMotion ? "border-amber/60 text-amber" : "border-line text-faint hover:border-amber/60 hover:text-amber"
+              }`}
+            >
+              <Sparkles size={14} />
+            </button>
+            <button
+              className="flex h-10 w-10 items-center justify-center border border-line text-ivory transition-colors hover:border-amber hover:text-amber lg:hidden"
               onClick={() => setOpen(true)}
               aria-label="Open menu"
             >
-              <Menu size={17} strokeWidth={1.5} />
+              <Menu size={17} strokeWidth={1.75} />
             </button>
           </div>
         </div>
-      </motion.header>
+      </header>
 
       <AnimatePresence>
         {open && (
@@ -100,40 +105,38 @@ export default function Nav() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
-            className="fixed inset-0 z-[80] flex flex-col bg-abyss"
+            transition={{ duration: reduceMotion ? 0.01 : 0.25 }}
+            className="fixed inset-0 z-[80] flex flex-col bg-obsidian"
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
           >
-            <div className="flex h-[68px] items-center justify-between px-5 md:h-[76px] md:px-10">
+            <div className="shell flex h-[68px] items-center justify-between md:h-[76px]">
               <BrandMark />
               <button
-                className="flex h-10 w-10 items-center justify-center border border-ivory/20 text-ivory transition-colors hover:border-amber"
+                className="flex h-10 w-10 items-center justify-center border border-line text-ivory transition-colors hover:border-amber hover:text-amber"
                 onClick={() => setOpen(false)}
                 aria-label="Close menu"
               >
-                <X size={17} strokeWidth={1.5} />
+                <X size={17} strokeWidth={1.75} />
               </button>
             </div>
 
-            <nav className="flex flex-1 flex-col justify-center px-6 md:px-12" aria-label="Mobile">
+            <nav className="shell flex flex-1 flex-col justify-center" aria-label="Mobile">
               {NAV_LINKS.map((link, i) => (
                 <motion.button
                   key={link.page}
-                  initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: reduceMotion ? 0 : 0.08 + i * 0.06, duration: reduceMotion ? 0.01 : 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ delay: reduceMotion ? 0 : 0.04 + i * 0.04, duration: reduceMotion ? 0.01 : 0.4 }}
                   onClick={() => navigate(link.page)}
                   aria-current={isActive(link.page) ? "page" : undefined}
-                  className="group flex items-baseline gap-4 border-b border-line/70 py-4 text-left last:border-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber"
+                  className="flex items-baseline gap-5 border-b border-line py-4 text-left last:border-none"
                 >
-                  <span className="font-mono text-[10px] tracking-[0.3em] text-amber">
-                    {link.index}
-                  </span>
+                  <span className="font-mono text-[10px] tracking-[0.14em] text-faint">{link.index}</span>
                   <span
-                    className={`font-display text-4xl font-medium tracking-tight transition-colors duration-300 sm:text-5xl ${
-                      isActive(link.page) ? "text-amber" : "text-ivory group-hover:text-amber"
+                    className={`font-display text-3xl font-medium transition-colors sm:text-4xl ${
+                      isActive(link.page) ? "text-amber" : "text-ivory"
                     }`}
                   >
                     {link.label}
@@ -142,19 +145,19 @@ export default function Nav() {
               ))}
             </nav>
 
-            <div className="px-6 pb-5 md:px-12" aria-label="Display preferences">
-              <button type="button" onClick={toggleMotion} aria-pressed={reduceMotion} className="inline-flex items-center gap-2 border border-line px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.18em] text-grey hover:border-amber hover:text-amber">
-                <Waves size={14} />{reduceMotion ? "Motion reduced" : "Reduce motion"}
+            <div className="shell flex items-center justify-between gap-4 pb-8 pt-4">
+              <button
+                type="button"
+                onClick={toggleMotion}
+                aria-pressed={reduceMotion}
+                className="inline-flex items-center gap-2 border border-line px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-grey hover:border-amber hover:text-amber"
+              >
+                <Sparkles size={13} />{reduceMotion ? "Motion reduced" : "Reduce motion"}
               </button>
+              <p className="hidden font-display text-base italic text-grey sm:block">
+                The game may end. <span className="text-amber">The experience never does.</span>
+              </p>
             </div>
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6, duration: 0.8 }}
-              className="px-6 pb-10 font-display text-lg italic text-grey md:px-12"
-            >
-              “The game may end. <span className="text-amber">The experience never does.</span>”
-            </motion.p>
           </motion.div>
         )}
       </AnimatePresence>
