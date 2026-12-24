@@ -1,6 +1,6 @@
-import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useArchiveGames } from "../lib/archiveGames";
 import { characters as starterCharacters, journal as starterJournal, memories as starterMemories } from "../data/archive";
 import { useArchiveContent } from "../lib/useArchiveContent";
@@ -10,6 +10,38 @@ import ArchiveImage from "../components/ArchiveImage";
 import { Kicker, RatingMark, Reveal, StatusMark } from "../components/ui";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+/* Soft count-up when a stat enters the viewport */
+function StatNumber({ value }: { value: string }) {
+  const target = Number(value);
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const systemReduce = useReducedMotion();
+  const { reduceMotion } = useSitePreferences();
+  const [current, setCurrent] = useState(systemReduce || reduceMotion ? target : 0);
+
+  useEffect(() => {
+    if (!inView || Number.isNaN(target)) return;
+    if (systemReduce || reduceMotion) { setCurrent(target); return; }
+    let raf = 0;
+    const start = performance.now();
+    const duration = 950;
+    const tick = (now: number) => {
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setCurrent(Math.round(target * eased));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, target, systemReduce, reduceMotion]);
+
+  return (
+    <span ref={ref}>
+      {Number.isNaN(target) ? value : String(current).padStart(value.length, "0")}
+    </span>
+  );
+}
 
 function Hero() {
   const { navigate } = useNav();
@@ -32,11 +64,16 @@ function Hero() {
           transition={{ duration: 2, ease: EASE }}
           className="h-[112%] w-full"
         >
-          <ArchiveImage src="/images/home-hero.jpg" alt="" loading="eager" fetchPriority="high" className="h-full w-full object-cover object-center" />
+          <ArchiveImage src="/images/home-hero.jpg" alt="" loading="eager" fetchPriority="high" className="h-full w-full object-cover object-center animate-slow-breathe" />
         </motion.div>
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/40 to-obsidian/35" aria-hidden />
       <div className="absolute inset-0 bg-gradient-to-r from-obsidian/85 via-obsidian/35 to-transparent" aria-hidden />
+      <div
+        className="ambient-glow pointer-events-none absolute -left-1/4 top-1/4 h-[70%] w-[70%] rounded-full blur-[90px]"
+        style={{ background: "radial-gradient(circle, rgba(227,170,107,0.12), transparent 65%)" }}
+        aria-hidden
+      />
 
       <motion.div
         style={{ opacity: fade }}
@@ -173,7 +210,7 @@ function Manifesto() {
                   <dt className="order-2 mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-faint">
                     {label}
                   </dt>
-                  <dd className="order-1 font-display text-4xl font-light text-ivory">{num}</dd>
+                  <dd className="order-1 font-display text-4xl font-light text-ivory"><StatNumber value={num} /></dd>
                 </div>
               ))}
             </dl>
@@ -185,7 +222,7 @@ function Manifesto() {
       <div className="mt-16 grid gap-px overflow-hidden border border-line bg-line md:grid-cols-3">
         {principles.map((p, i) => (
           <Reveal key={p.n} delay={i * 0.06} className="bg-charcoal">
-            <div className="h-full p-7 md:p-8">
+            <div className="lift h-full p-7 md:p-8">
               <span className="font-mono text-[10px] tracking-[0.16em] text-amber">{p.n}.</span>
               <h3 className="mt-4 font-display text-[22px] font-medium text-ivory">{p.title}</h3>
               <p className="mt-3 text-sm leading-[1.8] text-grey">{p.text}</p>
@@ -255,7 +292,7 @@ function FeaturedStories() {
           {side.map((g, i) => (
             <Reveal key={g.slug} delay={0.08 + i * 0.08} className="flex-1">
               <article
-                className="group grid h-full cursor-pointer grid-cols-5 overflow-hidden border border-line bg-charcoal transition-colors duration-300 hover:border-amber/50"
+                className="lift group grid h-full cursor-pointer grid-cols-5 overflow-hidden border border-line bg-charcoal"
                 onClick={() => navigate("story", g.slug)}
                 tabIndex={0}
                 role="link"
@@ -298,51 +335,116 @@ function FeaturedStories() {
 function CollectionStrip() {
   const { navigate } = useNav();
   const { games } = useArchiveGames();
+  const systemReduce = useReducedMotion();
+  const { reduceMotion } = useSitePreferences();
+  const reduce = systemReduce || reduceMotion;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(false);
+
+  /* Continuous, seamless single-row glide — pauses on hover/focus */
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el || reduce || paused) return;
+    let raf = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      if (!last) last = now;
+      const dt = Math.min(now - last, 50);
+      last = now;
+      const half = el.scrollWidth / 2;
+      if (half > 0) {
+        el.scrollLeft += dt * 0.032;
+        if (el.scrollLeft >= half) el.scrollLeft -= half;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [reduce, paused, games.length]);
+
+  const nudge = (dir: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const half = el.scrollWidth / 2;
+    el.scrollBy({ left: dir * 200, behavior: reduce ? "instant" : "smooth" });
+    window.setTimeout(() => {
+      if (half > 0 && el.scrollLeft >= half) el.scrollLeft -= half;
+      if (el.scrollLeft < 0 && half > 0) el.scrollLeft += half;
+    }, reduce ? 0 : 420);
+  };
+
+  const shelf = [...games, ...games];
+
   return (
     <section className="py-14 md:py-20">
       <div className="shell">
         <Reveal>
-          <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex flex-wrap items-end justify-between gap-5">
             <div>
               <Kicker>The Collection</Kicker>
               <h2 className="mt-4 font-display text-4xl font-medium tracking-[-0.02em] text-ivory md:text-5xl">
                 Every world, <span className="font-light italic text-amber">shelved</span>
               </h2>
             </div>
-            <button onClick={() => navigate("collection")} className="btn-quiet">
-              Browse all {String(games.length).padStart(2, "0")} titles
-              <ArrowRight size={13} />
-            </button>
-          </div>
-        </Reveal>
-
-        <Reveal delay={0.08}>
-          <div className="mt-9 flex snap-x gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-8 lg:gap-4">
-            {games.map((g) => (
-              <button
-                key={g.slug}
-                onClick={() => navigate("story", g.slug)}
-                className="group w-36 shrink-0 snap-start text-left md:w-40 lg:w-auto"
-                aria-label={`${g.title} — open story`}
-              >
-                <span className="relative block aspect-[3/4] overflow-hidden border border-line bg-charcoal">
-                  <img
-                    src={g.cover}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.05]"
-                  />
-                </span>
-                <span className="mt-3 block font-display text-[15px] font-medium leading-tight text-ivory transition-colors group-hover:text-amber">
-                  {g.title}
-                </span>
-                <span className="meta mt-1 block">{g.genre}</span>
+            <div className="flex items-center gap-3">
+              {!reduce && (
+                <div className="hidden items-center gap-1 sm:flex" aria-label="Carousel controls">
+                  <button type="button" onClick={() => nudge(-1)} aria-label="Scroll collection left" className="flex h-9 w-9 items-center justify-center border border-line text-grey transition-colors hover:border-amber hover:text-amber">
+                    <ArrowLeft size={14} />
+                  </button>
+                  <button type="button" onClick={() => nudge(1)} aria-label="Scroll collection right" className="flex h-9 w-9 items-center justify-center border border-line text-grey transition-colors hover:border-amber hover:text-amber">
+                    <ArrowRight size={14} />
+                  </button>
+                </div>
+              )}
+              <button onClick={() => navigate("collection")} className="btn-quiet">
+                Browse all {String(games.length).padStart(2, "0")} titles
+                <ArrowRight size={13} />
               </button>
-            ))}
+            </div>
           </div>
         </Reveal>
       </div>
+
+      <Reveal delay={0.08}>
+        <div
+          ref={trackRef}
+          className="no-scrollbar shelf-mask mt-9 flex overflow-x-auto py-2"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
+          aria-label="The Collection carousel"
+        >
+          {shelf.map((g, i) => (
+            <button
+              key={`${g.slug}-${i}`}
+              onClick={() => navigate("story", g.slug)}
+              tabIndex={i < games.length ? 0 : -1}
+              aria-hidden={i >= games.length || undefined}
+              aria-label={`${g.title} — open story`}
+              className="group mx-2 w-[150px] shrink-0 text-left sm:w-[168px] md:w-[178px]"
+            >
+              <span className="lift relative block aspect-[3/4] overflow-hidden border border-line bg-charcoal">
+                <img
+                  src={g.cover}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.06]"
+                />
+                <span className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-obsidian/70 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" aria-hidden />
+                <span className="absolute bottom-2.5 left-3 font-mono text-[10px] tracking-[0.14em] text-ivory/85 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
+                  {g.index}
+                </span>
+              </span>
+              <span className="mt-3 block truncate font-display text-[15px] font-medium leading-tight text-ivory transition-colors duration-300 group-hover:text-amber">
+                {g.title}
+              </span>
+            </button>
+          ))}
+        </div>
+      </Reveal>
     </section>
   );
 }
@@ -367,7 +469,7 @@ function Fragments() {
 
       <div className="mt-9 grid gap-6 md:grid-cols-3">
         <Reveal>
-          <article className="group relative flex h-full min-h-[370px] cursor-pointer flex-col justify-end overflow-hidden border border-line bg-charcoal" onClick={() => navigate("memories")} tabIndex={0} role="link" aria-label="Open Memories" onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), navigate("memories"))}>
+          <article className="lift group relative flex h-full min-h-[370px] cursor-pointer flex-col justify-end overflow-hidden border border-line bg-charcoal" onClick={() => navigate("memories")} tabIndex={0} role="link" aria-label="Open Memories" onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), navigate("memories"))}>
             <img src={memory.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-[1.04]" />
             <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/45 to-transparent" aria-hidden />
             <div className="relative p-6">
@@ -379,7 +481,7 @@ function Fragments() {
         </Reveal>
 
         <Reveal delay={0.07}>
-          <article className="group relative flex h-full min-h-[370px] cursor-pointer flex-col justify-end overflow-hidden border border-line bg-charcoal" onClick={() => navigate("characters")} tabIndex={0} role="link" aria-label="Open Characters" onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), navigate("characters"))}>
+          <article className="lift group relative flex h-full min-h-[370px] cursor-pointer flex-col justify-end overflow-hidden border border-line bg-charcoal" onClick={() => navigate("characters")} tabIndex={0} role="link" aria-label="Open Characters" onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), navigate("characters"))}>
             <img src={character.portrait} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-1000 group-hover:scale-[1.04]" />
             <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/45 to-transparent" aria-hidden />
             <div className="relative p-6">
@@ -393,7 +495,7 @@ function Fragments() {
         </Reveal>
 
         <Reveal delay={0.14}>
-          <article className="group flex h-full min-h-[370px] cursor-pointer flex-col justify-between border border-line bg-charcoal p-6 transition-colors duration-300 hover:border-amber/50" onClick={() => navigate("journal")} tabIndex={0} role="link" aria-label="Open Journal" onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), navigate("journal"))}>
+          <article className="lift group flex h-full min-h-[370px] cursor-pointer flex-col justify-between border border-line bg-charcoal p-6" onClick={() => navigate("journal")} tabIndex={0} role="link" aria-label="Open Journal" onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), navigate("journal"))}>
             <div>
               <p className="eyebrow">From the Journal</p>
               <p className="meta mt-6">{entry.date}</p>
@@ -424,6 +526,7 @@ function Closing() {
       />
       <div className="absolute inset-0 bg-obsidian/82" aria-hidden />
       <div className="absolute inset-0 bg-gradient-to-b from-obsidian via-transparent to-obsidian" aria-hidden />
+      <div className="ambient-glow pointer-events-none absolute left-[15%] top-1/3 h-[60%] w-[70%] rounded-full blur-[90px]" style={{ background: "radial-gradient(circle, rgba(227,170,107,0.11), transparent 65%)" }} aria-hidden />
 
       <div className="shell relative flex flex-col items-center py-24 text-center md:py-32">
         <Reveal>

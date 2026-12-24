@@ -67,7 +67,7 @@ export default function Characters() {
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
             {featured.map((c, i) => (
               <Reveal key={c.id} delay={i * 0.1}>
-                <article className="group border border-line bg-charcoal">
+                <article className="lift group border border-line bg-charcoal">
                   <div className="relative aspect-[16/10] overflow-hidden">
                     <img
                       src={c.portrait}
@@ -123,7 +123,7 @@ export default function Characters() {
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             {rest.map((c, i) => (
               <Reveal key={c.id} delay={Math.min(i * 0.07, 0.2)}>
-                <article className="group grid h-full grid-cols-5 border border-line bg-charcoal transition-colors duration-500 hover:border-amber/40">
+                <article className="lift group grid h-full grid-cols-5 border border-line bg-charcoal">
                   <div className="relative col-span-2 overflow-hidden">
                     <img
                       src={c.portrait}

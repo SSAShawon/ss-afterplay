@@ -53,7 +53,7 @@ export default function Memories() {
       <div className="shell pb-28">
         {/* Featured memory */}
         <Reveal>
-          <article className="group grid overflow-hidden border border-line bg-charcoal lg:grid-cols-12">
+          <article className="lift group grid overflow-hidden border border-line bg-charcoal lg:grid-cols-12">
             <div className="relative min-h-[300px] overflow-hidden lg:col-span-7">
               <img
                 src={featured.image}
@@ -91,7 +91,7 @@ export default function Memories() {
           {rest.map((m, i) => (
             <Reveal key={m.id} delay={Math.min(i * 0.06, 0.25)} className="">
               <article
-                className="group flex h-full cursor-pointer flex-col border border-line bg-charcoal transition-colors duration-500 hover:border-amber/40"
+                className="lift group flex h-full cursor-pointer flex-col border border-line bg-charcoal"
                 onClick={() => navigate("story", m.gameSlug)}
                 tabIndex={0}
                 role="link"
