@@ -22,7 +22,7 @@ export default function GameCard({ game, layout = "grid" }: { game: Game; layout
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: reduceMotion ? 1 : 0, scale: reduceMotion ? 1 : 0.98 }}
       transition={{ duration: reduceMotion ? 0.01 : 0.4 }}
-      className={`group cursor-pointer border border-line bg-charcoal transition-colors duration-300 hover:border-amber/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber ${
+      className={`lift group cursor-pointer border border-line bg-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber ${
         isList ? "grid grid-cols-[92px_minmax(0,1fr)] gap-4 p-3 sm:grid-cols-[112px_minmax(0,1fr)]" : "flex flex-col overflow-hidden"
       }`}
       onClick={() => navigate("story", game.slug)}

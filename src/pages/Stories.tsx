@@ -33,7 +33,7 @@ export default function Stories() {
           {storyGames.map((g, i) => (
             <Reveal key={g.slug} delay={Math.min(i * 0.05, 0.2)}>
               <article
-                className="group grid cursor-pointer grid-cols-12 items-center gap-4 border-t border-line py-6 transition-colors duration-500 first:border-t-0 hover:bg-charcoal/60 md:gap-6 md:py-8"
+                className="group grid cursor-pointer grid-cols-12 items-center gap-4 border-t border-line py-6 transition-all duration-500 first:border-t-0 hover:translate-x-1 hover:bg-charcoal/60 md:gap-6 md:py-8"
                 onClick={() => navigate("story", g.slug)}
                 tabIndex={0}
                 role="link"

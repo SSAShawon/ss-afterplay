@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+
 import {
   ArrowLeft,
   ArrowRight,
@@ -92,7 +93,7 @@ function PullQuote({ children }: { children: ReactNode }) {
   return (
     <Reveal>
       <blockquote className="mx-auto max-w-2xl py-6 text-center">
-        <Quote size={18} className="mx-auto rotate-180 text-amber" aria-hidden />
+        <Quote size={18} className="animate-gentle-float mx-auto rotate-180 text-amber" aria-hidden />
         <p className="mt-4 font-display text-[26px] font-light italic leading-[1.35] text-ivory md:text-[34px]">
           {children}
         </p>
@@ -109,7 +110,7 @@ function SpoilerGate({ game, onReveal }: { game: Game; onReveal: () => void }) {
       <div className="shell">
         <Reveal>
           <div className="mx-auto max-w-2xl border border-line bg-charcoal px-6 py-12 text-center md:px-12 md:py-16">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center border border-amber/50 text-amber">
+            <span className="animate-gentle-float mx-auto flex h-12 w-12 items-center justify-center border border-amber/50 text-amber">
               <EyeOff size={18} strokeWidth={1.6} />
             </span>
             <p className="eyebrow mt-6">Spoiler Warning</p>
@@ -273,7 +274,6 @@ export default function StoryPage({ slug }: { slug?: string }) {
   const { games } = useArchiveGames();
   const storyGames = games.filter((entry) => entry.status !== "Want to Play");
   const [revealed, setRevealed] = useState(false);
-  const { scrollYProgress } = useScroll();
   const game = games.find((entry) => entry.slug === slug);
   const [savedProgress] = useState(() => slug ? readReadingProgress(slug) : 0);
   const [resumeDismissed, setResumeDismissed] = useState(false);
@@ -341,12 +341,6 @@ export default function StoryPage({ slug }: { slug?: string }) {
 
   return (
     <div>
-      {/* Reading progress */}
-      <motion.div
-        className="fixed inset-x-0 top-0 z-[70] h-[2px] origin-left bg-amber"
-        style={{ scaleX: scrollYProgress }}
-        aria-hidden
-      />
       {savedProgress > 0.06 && !resumeDismissed && (
         <button type="button" onClick={() => {
           setResumeDismissed(true);
@@ -466,7 +460,7 @@ export default function StoryPage({ slug }: { slug?: string }) {
       <section id="chapter-07" className="scroll-mt-28 border-t border-line py-14 md:py-20">
         <div className="shell">
           <Reveal>
-            <div className="border border-line bg-charcoal p-7 md:p-11">
+            <div className="lift border border-line bg-charcoal p-7 md:p-11">
               <div className="flex items-center justify-between gap-4">
                 <p className="eyebrow">Chapter 07 — My Perspective</p>
                 <Feather size={16} className="text-faint" aria-hidden />

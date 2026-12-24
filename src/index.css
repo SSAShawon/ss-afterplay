@@ -106,10 +106,64 @@ img { color: transparent; }
   .chapter-body {
     @apply max-w-2xl text-[16px] leading-[1.9] text-ivory/80 md:text-[16.5px];
   }
+
+  /* Tactile lift for cards and interactive surfaces */
+  .lift {
+    @apply transition-all duration-500;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .lift:hover {
+    transform: translateY(-4px);
+    border-color: rgba(227, 170, 107, 0.45);
+    box-shadow: 0 20px 44px -28px rgba(0, 0, 0, 0.9);
+  }
 }
 
-@keyframes soft-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+/* ---------------- Soft, ambient motion ---------------- */
+@keyframes soft-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .animate-soft-pulse { animation: soft-pulse 2.4s ease-in-out infinite; }
+
+@keyframes ambient-drift {
+  0% { transform: translate3d(-2%, -1%, 0) scale(1); opacity: .55; }
+  100% { transform: translate3d(2%, 2%, 0) scale(1.08); opacity: .9; }
+}
+.ambient-glow {
+  animation: ambient-drift 14s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes slow-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+.animate-slow-breathe { animation: slow-breathe 18s ease-in-out infinite; }
+
+@keyframes gentle-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.animate-gentle-float { animation: gentle-float 5s ease-in-out infinite; }
+
+/* Button sheen — only on hover, kept subtle */
+.btn-primary { position: relative; overflow: hidden; }
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.btn-primary:hover::after { transform: translateX(140%) skewX(-20deg); }
+
+/* Single-row carousel helpers */
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.shelf-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
 
 html[data-motion="reduced"] { scroll-behavior: auto; }
 html[data-motion="reduced"] *,
@@ -120,9 +174,12 @@ html[data-motion="reduced"] *::after {
   scroll-behavior: auto !important;
   transition-duration: .01ms !important;
 }
+html[data-motion="reduced"] .lift:hover { transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { scroll-behavior: auto !important; }
-  .animate-soft-pulse { animation: none; }
+  .animate-soft-pulse, .ambient-glow, .animate-slow-breathe, .animate-gentle-float { animation: none; }
+  .btn-primary::after { display: none; }
+  .lift:hover { transform: none; }
 }

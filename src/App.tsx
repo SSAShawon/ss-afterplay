@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { NavigationContext, readRouteFromLocation, routeUrl, type PageName, type Route } from "./lib/nav";
 import Nav from "./components/Nav";
 import Footer from "./components/Footer";
@@ -22,6 +22,8 @@ export default function App() {
   const systemReduceMotion = useReducedMotion();
   const { reduceMotion: userReduceMotion } = useSitePreferences();
   const reduce = systemReduceMotion || userReduceMotion;
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 180, damping: 30, restDelta: 0.001 });
 
   const navigate = useCallback((page: PageName, slug?: string) => {
     const next = { page, slug };
@@ -89,6 +91,11 @@ export default function App() {
     <NavigationContext.Provider value={nav}>
       <div className="min-h-screen bg-obsidian text-ivory">
         <a href="#main-content" className="skip-link">Skip to content</a>
+        <motion.div
+          className="fixed inset-x-0 top-0 z-[75] h-[2px] origin-left bg-amber/80"
+          style={{ scaleX: progress }}
+          aria-hidden
+        />
         <Nav />
         <AnimatePresence mode="wait">
           <motion.main
